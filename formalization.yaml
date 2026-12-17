@@ -1,0 +1,152 @@
+version: v0.4
+project:
+  name: 'Erdős Problem 381: Two-Sided Growth of Ramanujan''s Highly Composite Numbers'
+  description: >-
+    An unconditional, sorry-free, custom-axiom-free, and native_decide-free Lean 4.36.0
+    formalization resolving JSP-000315 and Erdős Problem 381 on the counting function Q(x) of
+    Ramanujan's highly composite numbers. Proves both Erdős's 1944 prime-swap lower bound
+    Q(x) >= (log x)^(1 + c) (and consecutive ratio bound n_{i+1} <= n_i (1 + (log n_i)^(-c))) and
+    Nicolas's 1971 superior-highly-composite upper bound Q(x) <= (log x)^C (hence refuting Erdős's
+    1944 question whether Q(x) >>_k (log x)^k for every k >= 1), including clean-room stock-Mathlib
+    formalizations of the Pade irrationality measure of log_2(3/2), Littlewood's zero-free region
+    for the Riemann zeta function, Carlson's L^2 zero-density theorem, and Hoheisel's
+    short-interval prime theorem.
+  authors:
+  - Tyler Wildberger
+  - Anugya Sood
+  license: Apache-2.0
+  responsible_maintainers:
+  - Tyler Wildberger
+  - Anugya Sood
+classification:
+  arxiv:
+  - math.NT
+  msc2020:
+  - '11N25'
+  - '11A25'
+  - '11M26'
+  - '11J82'
+  - '68V20'
+sources:
+- title: 'On highly composite numbers'
+  authors:
+  - Paul Erdős
+  type: paper
+  relationship: formalizes
+  id: https://doi.org/10.1112/jlms/19.75_Part_3.130
+  location: https://users.renyi.hu/~p_erdos/1944-04.pdf
+  note: >-
+    Formalizes Lemmas 1-3, the dual prime-swap divisor-gain construction (3^s != 2^(t+s)), the
+    pointwise next-highly-composite gap bound n_{i+1} <= n_i (1 + (log n_i)^(-c)), and the counting
+    lower bound Q(x) >= (log x)^(1 + c) (J. London Math. Soc. 19 (1944), 130-133).
+- title: 'Répartition des nombres hautement composés de Ramanujan'
+  authors:
+  - Jean-Louis Nicolas
+  type: paper
+  relationship: formalizes
+  id: https://doi.org/10.4153/CJM-1971-012-1
+  location: https://doi.org/10.4153/CJM-1971-012-1
+  note: >-
+    Formalizes Ramanujan-Nicolas superior highly composite envelopes, Propositions 2-6, zero-benefit
+    finite tie-toggling, Pade linear-form repulsion on log_2(3/2), and Theorems 1, 3, and 4
+    establishing Q(x) <= (log x)^C and resolving Erdős Problem 381 negatively (Canad. J. Math. 23
+    (1971), 116-130).
+- title: 'Über das Verhalten von Δ(x)'
+  authors:
+  - Guido Hoheisel
+  type: paper
+  relationship: formalizes
+  id: https://zbmath.org/56.0172.02
+  location: https://zbmath.org/56.0172.02
+  note: >-
+    Formalizes Hoheisel's (1930) short-interval prime theorem (existence of primes in (y, y + y^tau_0]
+    for fixed tau_0 < 1) from first principles via Littlewood's zero-free region and Carlson's L^2
+    zero-density theorem.
+- title: 'Erdős Problem #381'
+  authors:
+  - Thomas F. Bloom
+  - Paul Erdős
+  - Jean-Louis Nicolas
+  type: web
+  relationship: background
+  id: https://www.erdosproblems.com/381
+  location: https://www.erdosproblems.com/381
+  note: >-
+    Problem page tracking Erdős Problem 381 on the two-sided power-of-logarithm growth of highly
+    composite numbers (OEIS A002182; JSP-000315).
+related_formalizations: []
+status:
+  scope: >-
+    Complete unconditional proofs of Erdos381Challenge.erdos_pointwise_next_hcn_gap,
+    Erdos381Challenge.erdos_1944_lower_bound, Erdos381Challenge.nicolas_1971_upper_bound,
+    Erdos381Challenge.jsp_000315_highly_composite_growth,
+    Erdos381Challenge.jsp_000315_highly_composite_growth_nat, Erdos381Challenge.erdos_381_neg, and
+    Erdos381Challenge.erdos_381_neg_monic (together with Hoheisel's short-interval prime theorem,
+    Littlewood's zero-free region, Carlson's L^2 zero-density theorem, and Pade irrationality
+    measure of log_2(3/2)) with zero sorrys, zero custom axioms, and zero native_decide
+    compiler-trust axioms.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini 3 Pro
+    framework: Google Antigravity
+    tool_setup: >-
+      First-principles analytical blueprint decomposition across eight stock-Mathlib Lean 4.36.0
+      modules (zero native_decide) and sandboxed six-kernel verification via leanchecker and lake
+      comparator --paranoid under bubblewrap.
+fidelity:
+  divergences: []
+review:
+  status: Co-author reviewed and six-kernel verified in Lean 4.36.0.
+  reviewers:
+  - Tyler Wildberger
+  - Anugya Sood (Department of Philosophy, The Hebrew University of Jerusalem)
+alignment:
+  namespace: Erdos381Challenge
+  statements:
+  - source: 'Erdős (1944), J. London Math. Soc. 19, 130-133, main consecutive gap bound'
+    lean: Erdos381Challenge.erdos_pointwise_next_hcn_gap
+    module: Solution
+    status: proved
+    note: Consecutive highly composite gap n_{i+1} <= n_i (1 + (log n_i)^(-c)) for c > 0.
+  - source: 'Erdős (1944), J. London Math. Soc. 19, 130-133, main counting lower bound'
+    lean: Erdos381Challenge.erdos_1944_lower_bound
+    module: Solution
+    status: proved
+    note: Power-of-logarithm lower bound Q(x) >= (log x)^(1 + c) for c > 0.
+  - source: 'Nicolas (1971), Canad. J. Math. 23, 116-130, Theorem 4'
+    lean: Erdos381Challenge.nicolas_1971_upper_bound
+    module: Solution
+    status: proved
+    note: Power-of-logarithm upper bound Q(x) <= (log x)^C.
+  - source: 'JSP-000315 / Erdős (1944) + Nicolas (1971), two-sided real-threshold determination'
+    lean: Erdos381Challenge.jsp_000315_highly_composite_growth
+    module: Solution
+    status: proved
+    note: 'Two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : R.'
+  - source: 'JSP-000315 / Erdős (1944) + Nicolas (1971), two-sided natural divisors.card determination'
+    lean: Erdos381Challenge.jsp_000315_highly_composite_growth_nat
+    module: Solution
+    status: proved
+    note: 'Two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : N via Nat.divisors.card.'
+  - source: 'Erdős Problem #381 (resolved negatively by Nicolas 1971)'
+    lean: Erdos381Challenge.erdos_381_neg
+    module: Solution
+    status: proved
+    note: Refutation of forall k >= 1, exists c_k > 0, Q(x) >= c_k (log x)^k eventually.
+  - source: 'Erdős Problem #381, monic (log x)^k formulation (Erdős 1944, p. 130)'
+    lean: Erdos381Challenge.erdos_381_neg_monic
+    module: Solution
+    status: proved
+    note: Refutation of forall k >= 1, Q(x) >= (log x)^k eventually.
+acknowledgements: >-
+  This research was supported by the Israel Science Foundation within the MAPATZ program
+  (Grant No. 399/23). We also thank Jean-Louis Nicolas, Thomas F. Bloom (erdosproblems.com),
+  Mathlib, Lean 4, and the authors of lean4lean, nanoda_rs, con-leche, and con-ron.

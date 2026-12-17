@@ -1,0 +1,18 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "Erdos381Challenge.erdos_pointwise_next_hcn_gap",
+    "Erdos381Challenge.erdos_1944_lower_bound",
+    "Erdos381Challenge.nicolas_1971_upper_bound",
+    "Erdos381Challenge.jsp_000315_highly_composite_growth",
+    "Erdos381Challenge.jsp_000315_highly_composite_growth_nat",
+    "Erdos381Challenge.erdos_381_neg",
+    "Erdos381Challenge.erdos_381_neg_monic"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}
