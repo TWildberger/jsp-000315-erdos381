@@ -7,10 +7,10 @@ project:
     Ramanujan's highly composite numbers. Proves both Erdős's 1944 prime-swap lower bound
     Q(x) >= (log x)^(1 + c) (and consecutive ratio bound n_{i+1} <= n_i (1 + (log n_i)^(-c))) and
     Nicolas's 1971 superior-highly-composite upper bound Q(x) <= (log x)^C (hence refuting Erdős's
-    1944 question whether Q(x) >>_k (log x)^k for every k >= 1), including clean-room stock-Mathlib
-    formalizations of the Pade irrationality measure of log_2(3/2), Littlewood's zero-free region
-    for the Riemann zeta function, Carlson's L^2 zero-density theorem, and Hoheisel's
-    short-interval prime theorem.
+    1944 question whether Q(x) >>_k (log x)^k for every k >= 1), including stock-Mathlib
+    formalizations of an adapted Bouchelaghem-He-Li-Wu (2024) Pade irrationality measure for
+    log_2(3/2), Littlewood's zero-free region for the Riemann zeta function, Carlson's L^2
+    zero-density theorem, and Hoheisel's (1930) short-interval prime theorem.
   authors:
   - Tyler Wildberger
   - Anugya Sood
@@ -47,11 +47,28 @@ sources:
   id: https://doi.org/10.4153/CJM-1971-012-1
   location: https://doi.org/10.4153/CJM-1971-012-1
   note: >-
-    Formalizes Ramanujan-Nicolas superior highly composite envelopes, Propositions 2-6, zero-benefit
-    finite tie-toggling, Pade linear-form repulsion on log_2(3/2), and Theorems 1, 3, and 4
-    establishing Q(x) <= (log x)^C and resolving Erdős Problem 381 negatively (Canad. J. Math. 23
-    (1971), 116-130).
-- title: 'Über das Verhalten von Δ(x)'
+    Formalizes Ramanujan-Nicolas superior highly composite envelopes, Propositions 2-6, and
+    Theorems 1, 3, and 4 establishing Q(x) <= (log x)^C and resolving Erdős Problem 381 negatively
+    (Canad. J. Math. 23 (1971), 116-130), replacing the Six-Exponentials remark and continued
+    fractions by a finite zero-benefit tie-toggling anchor and a Dirichlet fractional-part mesh.
+- title: 'On the linear independence measures of logarithms of rational numbers. II'
+  authors:
+  - Amine Bouchelaghem
+  - Yuan He
+  - Yulong Li
+  - Qiang Wu
+  type: paper
+  relationship: adapts
+  id: https://doi.org/10.4134/JKMS.j230159
+  location: https://doi.org/10.4134/JKMS.j230159
+  note: >-
+    Adapts the explicit real Pade integral family for a = 3, m = 1 on [35, 40] and [40, 42]
+    (J. Korean Math. Soc. 61 (2024), no. 2, 293-307, Theorem 3.1 and Corollary 3.3) in
+    Erdos381/Log2Log3Measure.lean, specializing to even half-degrees n = 4m with an elementary
+    real-variable binomial residue bound at R = 14 and a two-index piecewise rational shift
+    m' = ceil(21m / 20) to prove |v log_2(3/2) - u| >= c_1 v^(-6) without Baker theory, complex
+    contour asymptotics, or Hata determinants.
+- title: 'Primzahlprobleme in der Analysis'
   authors:
   - Guido Hoheisel
   type: paper
@@ -59,8 +76,9 @@ sources:
   id: https://zbmath.org/56.0172.02
   location: https://zbmath.org/56.0172.02
   note: >-
-    Formalizes Hoheisel's (1930) short-interval prime theorem (existence of primes in (y, y + y^tau_0]
-    for fixed tau_0 < 1) from first principles via Littlewood's zero-free region and Carlson's L^2
+    Formalizes Hoheisel's short-interval prime theorem (Sitzungsber. Preuss. Akad. Wiss.,
+    Phys.-Math. Kl. (1930), 580-588; JFM 56.0172.02: existence of primes in (y, y + y^tau_0] for a
+    fixed tau_0 < 1) from first principles via Littlewood's zero-free region and Carlson's L^2
     zero-density theorem.
 - title: 'Erdős Problem #381'
   authors:
@@ -82,9 +100,9 @@ status:
     Erdos381Challenge.jsp_000315_highly_composite_growth,
     Erdos381Challenge.jsp_000315_highly_composite_growth_nat, Erdos381Challenge.erdos_381_neg, and
     Erdos381Challenge.erdos_381_neg_monic (together with Hoheisel's short-interval prime theorem,
-    Littlewood's zero-free region, Carlson's L^2 zero-density theorem, and Pade irrationality
-    measure of log_2(3/2)) with zero sorrys, zero custom axioms, and zero native_decide
-    compiler-trust axioms.
+    Littlewood's zero-free region, Carlson's L^2 zero-density theorem, and the adapted
+    Bouchelaghem-He-Li-Wu Pade irrationality measure of log_2(3/2)) with zero sorrys, zero custom
+    axioms, and zero native_decide compiler-trust axioms.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -98,16 +116,33 @@ automation:
     - Gemini 3 Pro
     framework: Google Antigravity
     tool_setup: >-
-      First-principles analytical blueprint decomposition across eight stock-Mathlib Lean 4.36.0
-      modules (zero native_decide) and sandboxed six-kernel verification via leanchecker and lake
-      comparator --paranoid under bubblewrap.
+      AI-assisted blueprint drafting (blueprint/FULL_PROOF_BLUEPRINT.md), auxiliary Python numerical
+      and rational sanity scripts (blueprint/verify_bounds.py), iterative Lean 4.36.0 proof
+      construction across Erdos381/*.lean, Solution.lean, and Audit.lean (zero native_decide), and
+      execution of local compiler and multi-kernel replay commands.
+  notes: >-
+    Gemini 3 Pro (in Google Antigravity) drafted the initial modular decomposition, authored and
+    repaired the Lean 4.36.0 proof scripts under compiler feedback, and executed the local replay
+    commands. Human co-authors directed the mathematical architecture and audited specification
+    fidelity and axiom hygiene as detailed under review.
 fidelity:
   divergences: []
 review:
-  status: Co-author reviewed and six-kernel verified in Lean 4.36.0.
+  status: >-
+    Human co-author audited for statement fidelity and mathematical reductions; mechanically
+    checked across five distinct kernel implementations (and two standalone Lean C++ replay modes).
   reviewers:
   - Tyler Wildberger
   - Anugya Sood (Department of Philosophy, The Hebrew University of Jerusalem)
+  notes: >-
+    The human co-authors selected the primary sources, audited Challenge.lean and comparator.json
+    line-by-line against Erdős (1944), Nicolas (1971), and JSP-000315 (verifying strict positivity
+    guards at m >= 1, Set.ncard finiteness, equivalence of ArithmeticFunction.sigma 0 and
+    Nat.divisors.card, and equivalence of the positive-constant and monic negations), examined the
+    mathematical reductions used in the formalization (the even-degree Bouchelaghem-He-Li-Wu Pade
+    specialization, the finite zero-benefit tie-toggling bypass of Six Exponentials, and the
+    cubic B-spline Mellin reduction for Hoheisel 1930), and verified Audit.lean's axiom check
+    ([propext, Classical.choice, Quot.sound], zero sorryAx, zero Lean.ofReduceBool).
 alignment:
   namespace: Erdos381Challenge
   statements:
@@ -115,38 +150,42 @@ alignment:
     lean: Erdos381Challenge.erdos_pointwise_next_hcn_gap
     module: Solution
     status: proved
-    note: Consecutive highly composite gap n_{i+1} <= n_i (1 + (log n_i)^(-c)) for c > 0.
+    note: Existential consecutive highly composite gap n_{i+1} <= n_i (1 + (log n_i)^(-c)) for some c > 0.
   - source: 'Erdős (1944), J. London Math. Soc. 19, 130-133, main counting lower bound'
     lean: Erdos381Challenge.erdos_1944_lower_bound
     module: Solution
     status: proved
-    note: Power-of-logarithm lower bound Q(x) >= (log x)^(1 + c) for c > 0.
+    note: Existential power-of-logarithm lower bound Q(x) >= (log x)^(1 + c) for some c > 0.
   - source: 'Nicolas (1971), Canad. J. Math. 23, 116-130, Theorem 4'
     lean: Erdos381Challenge.nicolas_1971_upper_bound
     module: Solution
     status: proved
-    note: Power-of-logarithm upper bound Q(x) <= (log x)^C.
+    note: Existential power-of-logarithm upper bound Q(x) <= (log x)^C for some C > 0.
   - source: 'JSP-000315 / Erdős (1944) + Nicolas (1971), two-sided real-threshold determination'
     lean: Erdos381Challenge.jsp_000315_highly_composite_growth
     module: Solution
     status: proved
-    note: 'Two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : R.'
+    note: 'Existential two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : R.'
   - source: 'JSP-000315 / Erdős (1944) + Nicolas (1971), two-sided natural divisors.card determination'
     lean: Erdos381Challenge.jsp_000315_highly_composite_growth_nat
     module: Solution
     status: proved
-    note: 'Two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : N via Nat.divisors.card.'
+    note: 'Existential two-sided asymptotic bounds (log x)^(1 + c) <= Q(x) <= (log x)^C over x : N via Nat.divisors.card.'
   - source: 'Erdős Problem #381 (resolved negatively by Nicolas 1971)'
     lean: Erdos381Challenge.erdos_381_neg
     module: Solution
     status: proved
-    note: Refutation of forall k >= 1, exists c_k > 0, Q(x) >= c_k (log x)^k eventually.
+    note: >-
+      Refutation of forall k >= 1, exists c_k > 0, Q(x) >= c_k (log x)^k eventually (equivalent to
+      the monic formulation erdos_381_neg_monic under universal quantification over k >= 1).
   - source: 'Erdős Problem #381, monic (log x)^k formulation (Erdős 1944, p. 130)'
     lean: Erdos381Challenge.erdos_381_neg_monic
     module: Solution
     status: proved
-    note: Refutation of forall k >= 1, Q(x) >= (log x)^k eventually.
+    note: >-
+      Refutation of forall k >= 1, Q(x) >= (log x)^k eventually (equivalent to erdos_381_neg).
 acknowledgements: >-
   This research was supported by the Israel Science Foundation within the MAPATZ program
-  (Grant No. 399/23). We also thank Jean-Louis Nicolas, Thomas F. Bloom (erdosproblems.com),
-  Mathlib, Lean 4, and the authors of lean4lean, nanoda_rs, con-leche, and con-ron.
+  (Grant No. 399/23). We also thank Jean-Louis Nicolas, Amine Bouchelaghem, Yuan He, Yulong Li,
+  Qiang Wu, Thomas F. Bloom (erdosproblems.com), Mathlib, Lean 4, and the authors of lean4lean,
+  nanoda_rs, con-leche, and con-ron.

@@ -86,7 +86,7 @@ theorem erdos_pointwise_next_hcn_gap :
   Erdos381.erdos_pointwise_next_hcn_gap
 
 /-- **Erdős (1944) Lower Bound (`[Er44]`):**
-There exists an explicit constant `c > 0` such that `(log x)^(1 + c) ≤ Q(x)` for all sufficiently
+There exists a constant `c > 0` such that `(log x)^(1 + c) ≤ Q(x)` for all sufficiently
 large `x : ℝ`. -/
 theorem erdos_1944_lower_bound :
     ∃ c : ℝ, 0 < c ∧

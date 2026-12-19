@@ -1,7 +1,7 @@
 # JSP-000315 / Erdős Problem #381 — Complete Lean 4.36.0 Engineering Blueprint
 
 **Target Toolchain:** `leanprover/lean4:v4.36.0` (100% stock Mathlib `v4.36.0`, `sorry`-free, `native_decide`-free, `axiom`-free)  
-**Companion Quantitative Verification Suite:** [`blueprint/verify_bounds.py`](verify_bounds.py) (verified exit `0`, 340-digit exact rational & numerical checks)
+**Companion Quantitative Sanity Suite:** [`blueprint/verify_bounds.py`](verify_bounds.py) (verified exit `0`; performs exact `Fraction` denominator-clearing and $R=14$ binomial residue checks for $m = 1, \dots, 5$ and exact DP enumeration of highly composite numbers $\le 10^{13}$, paired with 340-digit `Decimal` series tolerance checks, $0.001$-step rational-grid sampling of $g(y)$, and floating-point exponent estimates — all interval-wide inequalities and asymptotic bounds are certified in Lean)
 
 ---
 
@@ -16,17 +16,19 @@
    - Proves **Théorème 1** ($\operatorname{b\acute{e}n}_\varepsilon(A) \le C x^{-\gamma}$ for $x = 2^{1/\varepsilon}$ and $\gamma > 0$), **Proposition 5** ($|v_\lambda(A) - v_\lambda(N)| \le 1$ for every prime $\lambda$), **Proposition 6** (hatched-zone localization around $x_k = x^{\log_2(1+1/k)}$), **Théorème 3** ($Q(N') - Q(N) = O((\log N)^{c_3})$ between consecutive superior highly composite numbers), and **Théorème 4** ($Q(X) = O((\log X)^{1+c_3})$, hence $\exists C > 0,\ \forall^\infty x,\ Q(x) \le (\log x)^C$), resolving Erdős #381 negatively.
 3. **J.-L. Nicolas (1988), *On highly composite numbers*, in *Ramanujan Revisited*, Academic Press, 215–244** (`references/Nicolas_1988_On_Highly_Composite_Numbers_Survey.pdf`, 16 pp.):
    - Surveys the structure of $Q(X)$ and cites T. H. Tran (*C. R. Acad. Sci. Paris* **282**, 1976, A939–A942), demonstrating that if $\theta = \frac{\log(3/2)}{\log 2}$ is replaced in the convex-envelope model by a Liouville number, the polynomial bound $Q(X) \le (\log X)^C$ fails along a subsequence.
-4. **A. Bouchelaghem, Y. He, Y. Li, Q. Wu (2024), *On the linear independence measures of logarithms of rational numbers. II*, J. Korean Math. Soc. 61 (2), 293–307:**
-   - Theorem 3.1 / Corollary 3.3 ($a = 3, m = 1$) constructs explicit 1D real Padé integrals on $[35, 40]$ and $[40, 42]$ yielding an effective polynomial linear independence measure for $(1, \log(4/3), \log(9/8))$, hence for $(1, \log 2, \log 3)$ and $\theta = \frac{\log(3/2)}{\log 2}$, with **zero Baker theory**. Below (§3.2 and §5.4) we further eliminate all complex contour integration, saddle-point asymptotics, and Hata determinants by specializing to $n = 4m$ (making the integrand strictly positive) and using a pure real-algebra binomial bound at $R = 14$ plus a rational piecewise bracket with shift $m' = \lceil 1.05 m \rceil$.
+4. **A. Bouchelaghem, Y. He, Y. Li, Q. Wu (2024), *On the linear independence measures of logarithms of rational numbers. II*, J. Korean Math. Soc. 61 (2), 293–307** (`https://doi.org/10.4134/JKMS.j230159`):
+   - Theorem 3.1 / Corollary 3.3 ($a = 3, m = 1$) constructs explicit 1D real Padé integrals on $[35, 40]$ and $[40, 42]$ yielding an effective polynomial linear independence measure for $(1, \log(4/3), \log(9/8))$, hence for $(1, \log 2, \log 3)$ and $\theta = \frac{\log(3/2)}{\log 2}$, with **zero Baker theory**. Below (§3.2 and §5.4) we adapt their construction (`relationship: adapts` in `formalization.yaml`) by specializing to even half-degrees $n = 4m$ (making the integrand strictly positive) and using a pure real-algebra binomial bound at $R = 14$ plus a rational piecewise bracket with shift $m' = \lceil \frac{21}{20} m \rceil$.
+5. **G. Hoheisel (1930), *Primzahlprobleme in der Analysis*, Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-Mathematische Klasse (1930), 580–588** ([zbMATH / JFM `56.0172.02`](https://zbmath.org/56.0172.02)):
+   - Proves the unconditional existence of primes in short intervals $(y, y + y^{\tau_0}]$ for a fixed exponent $\tau_0 \in (0, 1)$ via Littlewood's zero-free region and Carlson's $L^2$ zero-density estimate for $\zeta(s)$.
 
-### 1.2 Public Repository & Catalog Audit
-- **The Justin Sun Prize Catalog (`TheJustinSunPrize/awards`, `problems/catalog-0301-0400.md`, entry `JSP-000315`):**
+### 1.2 Checked Public Repositories & Catalog Status (`2026-12-18`)
+- **The Justin Sun Prize Catalog (`TheJustinSunPrize/awards`, `problems/catalog-0301-0400.md`, entry `JSP-000315`, checked `2026-12-18`):**
   - Title/Task: *"Determine the growth of the counting function of highly composite numbers, whose divisor counts exceed those of all smaller positive integers."*
   - Metadata: Erdős #381, `Solved`, `Lean proof: No`, references `[Er44], [Ni71]`.
-- **DeepMind `formal-conjectures` & GitHub Search:**
-  - `FormalConjectures/ErdosProblems/381.lean` does not exist; no partial or complete Lean 4 formalization of Erdős #381, Erdős (1944), or Nicolas (1971) exists publicly on GitHub.
-- **Compatibility with Pre-Staged [`Challenge.lean`](../Challenge.lean):**
-  - Preserves `namespace Erdos381`, `IsHighlyComposite`, and `highlyCompositeCount` (`σ 0 m < σ 0 n` and `.ncard`) character-for-character.
+- **Checked Upstream Catalogs (`google-deepmind/formal-conjectures` `main` and `erdosproblems.com/381`, checked `2026-12-18`):**
+  - At the checked `google-deepmind/formal-conjectures` `main` revision on `2026-12-18`, `FormalConjectures/ErdosProblems/381.lean` was absent, and `erdosproblems.com/381` recorded no linked Lean formalization. (We make no claim beyond those checked repositories and catalog snapshots.)
+- **Specification Boundary ([`Challenge.lean`](../Challenge.lean) & [`Solution.lean`](../Solution.lean)):**
+  - All seven compared declarations live in `namespace Erdos381Challenge` (`comparator.json`) and state **existential** positive growth exponents (`∃ c : ℝ, 0 < c ∧ ...`, `∃ C : ℝ, 0 < C ∧ ...`). Specific internal witness expressions proved inside `Erdos381/*.lean` are documented below to record how those existentials are instantiated, not as separate explicit-constant claims in `Challenge.lean`.
 
 ---
 
@@ -50,7 +52,7 @@ noncomputable def highlyCompositeCount (x : ℝ) : ℕ :=
   {n : ℕ | IsHighlyComposite n ∧ (n : ℝ) ≤ x}.ncard
 
 /-- **Erdős (1944), *On highly composite numbers*, J. London Math. Soc. 19, 130–133:**
-There exists an absolute constant `c > 0` such that `Q(x) ≥ (log x)^(1 + c)` for all
+There exists a constant `c > 0` such that `Q(x) ≥ (log x)^(1 + c)` for all
 sufficiently large `x`. -/
 theorem erdos_1944_lower_bound :
     ∃ c : ℝ, 0 < c ∧
@@ -97,7 +99,8 @@ end Erdos381
 ```
 
 > [!IMPORTANT]
-> Notice that `erdos_381_neg` (`¬ ∀ k ≥ 1, ∃ c_k > 0, ∀ᶠ x, c_k (log x)^k ≤ Q(x)`) is strictly stronger than `erdos_381_neg_monic` (`c_k = 1`). Providing **both** theorems alongside `erdos_1944_lower_bound`, `nicolas_1971_upper_bound`, and `jsp_000315_highly_composite_growth` guarantees canonical coverage of both the literal 1944 wording and the `erdosproblems.com/381` / `JSP-000315` growth specification.
+> **Equivalence of `erdos_381_neg` and `erdos_381_neg_monic`:**
+> Under universal quantification over all integers $k \ge 1$, the positive-constant lower-bound family ($\forall k \ge 1,\ \exists c_k > 0,\ \forall^\infty x,\ c_k (\log x)^k \le Q(x)$) and the monic lower-bound family ($\forall k \ge 1,\ \forall^\infty x,\ (\log x)^k \le Q(x)$) are **mathematically equivalent**: taking $c_k = 1$ yields the positive-constant bound from the monic bound at the same $k$, while a positive-constant bound at exponent $k + 1$ implies $c_{k+1} (\log x)^{k+1} \ge (\log x)^k$ once $\log x \ge 1 / c_{k+1}$. Consequently, their negations `erdos_381_neg` and `erdos_381_neg_monic` are equivalent formulations; including both in `Challenge.lean` and `Solution.lean` directly matches both the `erdosproblems.com/381` asymptotic $Q(x) \gg_k (\log x)^k$ phrasing and Erdős's literal 1944 monic wording without requiring downstream users to unpack the $k \leftrightarrow k + 1$ shift.
 
 ---
 
@@ -116,7 +119,7 @@ Before listing module specifications, we record three critical mathematical audi
    - Both bounds follow cleanly from the **single 1-prime existence statement**:
      $$\exists \tau_0 \in (0, 1),\ \forall^\infty y \in \mathbb{R},\ \exists p \in \mathbb{P},\ y < p \le y + y^{\tau_0}.$$
    - *Verification:* Stepping $h$ times across $(z, z + z^{\tau_0}]$ bounds the $h$-th prime $Q_h$ above $y$ (and $q_h$ below $y$) by $|Q_h - y| \le 2 h y^{\tau_0}$ (for $2 h y^{\tau_0} \le y/2$).
-     - In **Erdős (1944)** (`LowerBound.lean`): balancing $\frac{\log p}{T}$ against $\frac{s^2}{q^{1-\tau_0}}$ (where $q \ge 4\sqrt{p}$ and $s, t \le T + 1 \approx p^\alpha$) at $3\alpha = \frac{1 - \tau_0}{2}$ yields $n' < n(1 + (\log n)^{-c})$ and $Q(x) \ge (\log x)^{1+c}$ for every $0 < c < \frac{1 - \tau_0}{6}$ (e.g., $\tau_0 = 7/8 \implies c = 1/96$; $\tau_0 = 15/16 \implies c = 1/192$).
+     - In **Erdős (1944)** (`LowerBound.lean`): balancing $\frac{\log P}{N}$ against $\frac{s^2}{q^{1-\tau_0}}$ (where $q > 3\sqrt{P}$ and $s, t \le N = \lfloor P^\alpha \rfloor$) at $\alpha = \frac{1 - \tau_0}{6}$ yields any $0 < c_{\mathrm{gap}} < \frac{1 - \tau_0}{6}$; specifically, the Lean proof of `erdos_pointwise_next_hcn_gap_of_shortInterval` instantiates the existential gap exponent with $c_{\mathrm{gap}} := \frac{\alpha}{2} = \frac{1 - \tau_0}{12}$, and `erdos_1944_lower_bound_of_shortInterval` instantiates the existential counting lower-bound exponent with $c := \frac{c_{\mathrm{gap}}}{2} = \frac{1 - \tau_0}{24}$.
      - In **Nicolas (1971)** (`UpperBound.lean`): $\operatorname{b\acute{e}n}_\varepsilon(W_h) \le \frac{\varepsilon}{x_k} h (Q_h - x_k) \le \frac{2 h^2 \log 2}{x_k^{1-\tau_0} \log x}$ replaces linear $H$ by $H^2$ in Théorème 1, balancing $\frac{8 H^2 \log 2}{x_2^{1-\tau_0} \log x} + 2(\log 2)(c_1 H)^{-1/(\kappa+1)}$ at $H = \lfloor x^{\gamma(\kappa+1)} \rfloor$ with $\gamma = \theta \frac{1 - \tau_0}{2\kappa + 3} > 0$, proving $\operatorname{b\acute{e}n}_\varepsilon(A) \le C_1 x^{-\gamma}$ with zero asymptotic prime-counting input!
 
 ### 3.2 Why `bén_ε(A) = O(1)` Is Insufficient for Nicolas — And Our 100% Real, Baker-Free, Contour-Free Irrationality Proof
@@ -489,9 +492,8 @@ flowchart TD
      > Look at $(\log y)^{A+1} \cdot (T^4 / y)^{\frac{c_{\text{ZFR}} \log\log T}{\log T}} = (\log y)^{A + 1 - c_{\text{ZFR}} (\frac{1}{1 - \tau_0} - 4)}$!
      > For this product to tend to $0$ as $y \to \infty$, we **MUST** choose $\tau_0 \in (0, 1)$ close enough to $1$ that:
      > $$c_{\text{ZFR}} \left(\frac{1}{1 - \tau_0} - 4\right) > A + 2 \iff 1 - \tau_0 < \frac{c_{\text{ZFR}}}{4 c_{\text{ZFR}} + A + 2}!!$$
-     > That is the **EXACT** mechanism of Hoheisel's 1930 theorem! Because $c_{\text{ZFR}} > 0$ and $A$ are fixed absolute constants from Sub-blocks A and B, choosing
-     > $$\tau_0 := 1 - \frac{c_{\text{ZFR}}}{8 c_{\text{ZFR}} + 2 A + 4} \in \left(\frac{3}{4}, 1\right)$$
-     > guarantees $(\log y)^{A+1} (T^4 / y)^{1-\sigma} \le (\log y)^{-1} \to 0$ **UNCONDITIONALLY**, regardless of how small $c_{\text{ZFR}}$ or how large $A$ is!!
+     > That is the mechanism of Hoheisel's 1930 theorem: because $c_{\text{ZFR}} > 0$ and $A_{\text{Carl}}$ are fixed positive constants from Sub-blocks A and B, choosing $\delta_0 = 1 - \tau_0 > 0$ sufficiently small relative to $c_{\text{ZFR}} / A_{\text{Carl}}$ forces the zero-sum contribution to decay to $0$ unconditionally! In the finished Lean formalization (`Erdos381/Hoheisel.lean`, `L3250–L3266`, `hoheisel_short_interval_primes`, which replaces truncated Perron inversion by an entire cubic B-spline Mellin kernel and `dslope` strip residue extraction), the exact audited Lean witness is
+     > $$\delta_0 \;:=\; \min\!\left(\frac{1}{16},\; \frac{c_{\mathrm{ZFR}}}{12\,(A_{\mathrm{Carl}} + 6)}\right), \qquad \tau_0 \;:=\; 1 - \delta_0 \in \left[\frac{15}{16},\, 1\right).$$
    - Subtracting prime powers $k \ge 2$ ($\sum_{p^k \in (y, y+h], k \ge 2} \log p \le 2 \sqrt{y + h} (\log(y+h))^2 \ll y^{\tau_0}$) yields $\sum_{p \in (y, y + y^{\tau_0}]} \log p \ge \frac{1}{2} y^{\tau_0} > 0$, proving:
      ```lean
      theorem exists_prime_short_interval :
@@ -525,7 +527,7 @@ flowchart TD
              (n₁ : ℝ) ≤ (n : ℝ) * (1 + (Real.log n) ^ (-c))
    ```
    *Proof:*
-   - Let $\tau_0 \in (0, 1)$ be given by `exists_prime_short_interval`, set $\alpha := \frac{1 - \tau_0}{6} > 0$, and $c := \frac{1 - \tau_0}{8} \in (0, \alpha)$.
+   - Let $\tau_0 \in (0, 1)$ be given by `hoheisel_short_interval_primes`, set $\beta := 1 - \tau_0$, $\alpha := \frac{\beta}{6} = \frac{1 - \tau_0}{6} > 0$, and instantiate the existential gap exponent in `erdos_pointwise_next_hcn_gap_of_shortInterval` (`Erdos381/LowerBound.lean` `L545–L549`) with $c_{\mathrm{gap}} := \frac{\alpha}{2} = \frac{1 - \tau_0}{12} \in (0, \alpha)$.
    - For sufficiently large highly composite $n$, let $p$ be the largest prime dividing $n$, and let $q$ be the largest prime dividing $n$ with $n.\text{factorization } q \ge 2$.
    - By `erdos_lemma_1`, `erdos_lemma_2`, `erdos_lemma_3`: $c_1 \log n < p < c_2 \log n$, $4\sqrt{p} < q < p/2$, every prime in $(q, p]$ has exponent $1$ in $n$, every prime in $(2\sqrt{p}, q]$ has exponent $\ge 2$ in $n$, and every prime $> p$ has exponent $0$ in $n$.
    - Set $\delta := \frac{\log q}{\log p} \in (\frac{1}{2}, 1)$ and $T := \lfloor p^\alpha \rfloor \ge 3$.
@@ -542,7 +544,7 @@ flowchart TD
        ∃ c : ℝ, 0 < c ∧
          ∀ᶠ x : ℝ in atTop, (Real.log x) ^ (1 + c) ≤ (highlyCompositeCount x : ℝ)
    ```
-   *Proof:* From `erdos_pointwise_next_hcn_gap` with exponent $c_0 > 0$: fix threshold $N_0$ above which every HCN $n \ge N_0$ has a successor HCN $n' \le n(1 + (\log n)^{-c_0})$, so $\log n' - \log n \le (\log n)^{-c_0} \le (\log N_0)^{-c_0}$? Even better: for every $n \in [\sqrt{x}, x]$ ($x \ge N_0^2$), $\log n \ge \frac{1}{2}\log x$, so $\log n' - \log n \le (\frac{1}{2}\log x)^{-c_0}$! Starting at the largest HCN $n_{\text{start}} \le \sqrt{x}$ (or first HCN $\ge \sqrt{x}$, which is $\le \sqrt{x}(1 + (\frac{1}{2}\log x)^{-c_0}) < x^{3/4}$), iterating $K := \lfloor \frac{1}{4} (\log x) \cdot (\frac{1}{2}\log x)^{c_0} \rfloor$ times produces $K$ strictly increasing highly composite numbers all having $\log n_j \le \frac{3}{4}\log x + K (\frac{1}{2}\log x)^{-c_0} \le \log x$, hence $n_j \le x$! For any $0 < c < c_0$ (e.g. $c = c_0 / 2$), $K \ge (\log x)^{1 + c}$ for all large $x$.
+   *Proof (`Erdos381/LowerBound.lean` `L879–L891`):* From `erdos_pointwise_next_hcn_gap_of_shortInterval` with gap exponent $c_0 = \frac{1 - \tau_0}{12} > 0$, instantiate the existential counting lower-bound exponent with **$c := c_0 / 2 = \frac{1 - \tau_0}{24} > 0$**. For sufficiently large $x$, every HCN $m \in (\sqrt{x}, x]$ has $\log m \ge \frac{1}{2}\log x$, so its successor HCN $m' \le m(1 + (\log m)^{-c_0})$ satisfies $\log m' - \log m \le \delta_x := (\frac{1}{2}\log x)^{-c_0}$. Starting from a highly composite number $m_0 \in (\sqrt{x}, 2\sqrt{x}]$ ($\log m_0 \le \frac{3}{4}\log x$) and iterating $K := \lfloor \frac{1}{4}(\log x) / \delta_x \rfloor$ times produces $K + 1$ distinct highly composite numbers $\le x$, satisfying $K + 1 > \frac{1}{4}(\log x)/\delta_x \ge (\log x)^{1 + c}$ once $(\log x)^c \ge 4 \cdot 2^{c_0}$.
 
 ---
 
@@ -629,22 +631,22 @@ flowchart TD
         Wait: what is $2^{k'' - k'}$ when $k'' = \lceil 4 \log x \rceil$?!
         $2^{4 \log x} = x^{4 \log 2} = (\log N)^{4 \log 2} \approx (\log N)^{2.7726}$, WHICH IS **STILL A FIXED POWER OF $\log N$** (just adding $+4\log 2 \approx 2.77$ to $c_3$, eliminating the ENTIRE page 13 of Nicolas on $k'' \sim \frac{\log x}{\log\log x \log 2}$ and $3^{\pi(x_{k''})}$ in **5 LINES**!!)!
      > [!TIP]
-     > **Huge Formalization Win (`k'' = ⌈4 log x⌉` Shortcut):**
-     > Setting $k'' := \lceil 4 \log x \rceil$ gives $x_{k''} < 2$ and $v_2(A) \le a_2 + 1 \le k''$, so **no** prime has exponent $> k''$ and **zero** primes satisfy $\lambda \le x_{k''}$! Every HCN $A \in (N, N P]$ is uniquely determined by $(\pi(p_1), \pi(p_2), \dots, \pi(p_{k''}))$:
-     > - For $k = 1$: at most $2$ choices for $\pi(p_1)$ once $(\pi(p_k))_{k \ge 2}$ are fixed (since multiplying by two primes $> x/2$ multiplies $A$ by $> x^2/4 > 2x \ge P$, jumping outside $(N, N P]$!).
-     > - For $2 \le k \le k'$: at most $2 C_4 \sqrt{x_k \log x} + 1$ choices (`nicolas_prop_4`).
-     > - For $k' < k \le k''$: at most $2$ choices per $k$ (since the hatched zone around $x_k$ has width $< 1$, containing $\le 1$ prime), giving $\le 2^{k''} \le 2 \cdot x^{4 \log 2}$.
-     > Multiplying all three factors bounds the count in $(N, N P]$ by $O(x^{c_3}) = O((\log N)^{c_3})$ (since $\log N \asymp x$ by Chebyshev!) in **one quarter the code** of Nicolas p. 13–14!
-6. `nicolas_1971_upper_bound` (Nicolas Théorème 4, pp. 14–15):
+     > **Audited Lean Realization of the `k'' = ⌊4 log x⌋` Divisor-Band Bound (`Erdos381/UpperBound.lean`, `L3029–L3237`, `zeroBenefit_band_count_bound`):**
+     > With $\gamma = \theta \frac{1 - \tau_0}{15}$, `zeroBenefit_band_count_bound` defines
+     > $$k' \;:=\; \max\!\left(2,\; \left\lfloor \frac{2}{\gamma \log 2} \right\rfloor + 1\right), \qquad k'' \;:=\; \lfloor 4 \log x \rfloor, \qquad C_{\mathrm{band}} \;:=\; k' + 4 \log 3 + 1.$$
+     > Every HCN $A$ in the divisor band $\sigma_0(N_*) \le \sigma_0(A) \le 4\sigma_0(N_*)$ satisfies $v_p(A) \le k''$ for all primes $p$ and is uniquely determined by its level-set cardinalities $(\operatorname{expLevelCard}(A, k))_{1 \le k \le k''}$:
+     > - For $k = 1$: each fiber over fixed higher level-set cardinalities $(2 \le k \le k'')$ has size $\le 3$ (`hfiber_le3`).
+     > - For $2 \le k \le k'$: $\operatorname{expLevelCard}(A, k) \in [0, \lfloor x \rfloor]$, bounded coarsely by $2x$ (`(2x)^{k'}`).
+     > - For $k' < k \le k''$: `nicolas_prop_6_hatched_zone` restricts $\operatorname{expLevelCard}(A, k)$ to the 3-element interval $[\pi(\lfloor x_k \rfloor) - 1,\, \pi(\lfloor x_k \rfloor) + 1]$, giving at most $3^{k''} \le x^{4 \log 3}$ combinations.
+     > For $x \ge 3 \cdot 2^{k'}$, $3 \cdot (2x)^{k'} \cdot 3^{k''} = (3 \cdot 2^{k'}) x^{k'} \cdot 3^{k''} \le x \cdot x^{k'} \cdot x^{4 \log 3} = x^{C_{\mathrm{band}}}$.
+6. `nicolas_1971_upper_bound_of_shortInterval` (`Erdos381/UpperBound.lean`, `L3253–L3431`, Nicolas Théorème 4):
    ```lean
    theorem nicolas_1971_upper_bound :
        ∃ C : ℝ, 0 < C ∧
          ∀ᶠ x : ℝ in atTop, (highlyCompositeCount x : ℝ) ≤ (Real.log x) ^ C
    ```
-   *Proof:* Let $\varepsilon_0 > 0$ be the threshold above which `nicolas_theorem_3` holds, with corresponding fixed cutoff $N_0 := \operatorname{shcn}(\varepsilon_0)$. Partition HCNs $A \le X$ into `A ≤ N₀` (constant $O(1)$) and intervals $(N_i, N_{i+1}]$ between consecutive SHCNs with $N_0 \le N_i \le X$.
-   - How many distinct SHCNs $N_i \le X$ exist?! Each transition decreases some prime exponent $\lfloor 1/(p^\varepsilon - 1) \rfloor$ when $\varepsilon$ decreases? No, as $\varepsilon \downarrow 0$, each prime exponent $a_p(\varepsilon) = \lfloor 1/(p^\varepsilon - 1) \rfloor$ **monotonically increases**, and for $N_i \le X$ we have $\sum_{p} a_p \log p = \log N_i \le \log X$, so $\sum_p a_p \le \frac{\log X}{\log 2}$! Since each consecutive SHCN $N_{i+1} > N_i$ strictly increases $\sum_p a_p$ by at least $1$, there are **AT MOST $\frac{\log X}{\log 2} + 1$ SUPERIOR HIGHLY COMPOSITE NUMBERS $\le X$**!!
-   - *Look how elementary that is:* Zero Ramanujan §44 asymptotic needed — just $\log_2 N_{i+1} - \log_2 N_i \ge 1$ (since $N_{i+1}$ multiplies $N_i$ by at least one prime $\ge 2$? Wait: as $\varepsilon$ decreases, $a_p(\varepsilon)$ only **INCREASES**, so $N_i \mid N_{i+1}$ and $N_{i+1} \ge 2 N_i$ — wait: YES! Because $p \mapsto \lfloor 1/(p^\varepsilon - 1) \rfloor$ is **antitone** in $\varepsilon$, decreasing $\varepsilon$ increases every prime's exponent monotonically, so **$2 \cdot N_i \le N_{i+1}$ FOR EVERY CONSECUTIVE PAIR OF DISTINCT SHCNs**, which means **THERE ARE AT MOST $\lfloor \log_2 X \rfloor + 1$ SHCNs $\le X$ IN 3 LINES**!!)!
-   - Multiplying $(\log_2 X + 1)$ intervals by $(\log X)^{c_3}$ HCNs per interval + $Q(N_0)$ yields $Q(X) \le (\log X)^C$ for $C = c_3 + 2$ (e.g., $C = 9$ with the `k'' = ⌈4 log x⌉` shortcut, or $C = 6$ with $k'' = \lceil \frac{2 \log x}{\log\log x} \rceil$)!
+   *Audited Lean Proof:* Rather than enumerating superior highly composite transitions directly, `nicolas_1971_upper_bound_of_shortInterval` partitions highly composite numbers $A \le X$ with $\sigma_0(A) \ge D_{\mathrm{cut}}$ into $M_{\mathrm{bands}} := \lfloor \log_2 \lfloor X \rfloor \rfloor + 1 \le 3 \log X$ dyadic divisor bands $2^m \le \sigma_0(A) < 2^{m+1}$, anchors each non-empty band at a finite tie-toggled zero-benefit witness $(ε_0, N_*)$ via `exists_zeroBenefit_for_divisor_target` ($x_0 = 2^{1/\varepsilon_0} \le 10 \log X$), bounds each band by $(10 \log X)^{C_{\mathrm{band}}}$ via `zeroBenefit_band_count_bound`, and instantiates the existential upper-bound exponent with
+   $$C \;:=\; C_{\mathrm{band}} + 2 \;=\; k' + 4 \log 3 + 3.$$
 
 ---
 
@@ -668,17 +670,20 @@ flowchart TD
 
 ---
 
-## 6. Summary Table of Verified Explicit Constants (`blueprint/verify_bounds.py`)
+## 6. Summary Table of Audited Lean Witnesses vs. Companion Script Checks
 
-| Quantity | Symbol | Value in Stock-Mathlib Proof | Verification Method |
+> [!NOTE]
+> The seven registry declarations compared between [`Challenge.lean`](../Challenge.lean) and [`Solution.lean`](../Solution.lean) (`comparator.json`) state **existential** positive exponents (`∃ c : ℝ, 0 < c ∧ ...`, `∃ C : ℝ, 0 < C ∧ ...`). The table below records the exact witness expressions proved inside `Erdos381/*.lean` to discharge those existentials, while distinguishing machine-checked Lean proofs from the exact rational, sampled-grid, and floating-point checks in [`blueprint/verify_bounds.py`](verify_bounds.py).
+
+| Quantity | Symbol | Audited Witness / Value in Lean `v4.36.0` | Lean Proof vs. `verify_bounds.py` Check |
 | :--- | :---: | :---: | :--- |
-| Basis identity | $v\log\frac{3}{2} - u\log 2$ | $(v-2u)\log\frac{4}{3} + (v-u)\log\frac{9}{8}$ | Algebraic `ring` + 340-digit check |
-| Denominator scale ($n=4m$) | $D_{4m} Q_{4m}$ | $\operatorname{lcm}(1,\dots,4m) \cdot 70 \cdot 2^{2m}$ | Exact `Fraction` (`denom == 1`, $m=1\dots 5$) & $p$-adic proof |
-| Real binomial residue growth | $\sigma_{\text{real}}$ ($R = 14$) | $6.3421$ | Exact `Finset.sum` bound (`verify_bounds.py`) |
-| Integral decay rate on $[35,40]$ | $\tau_1^-$ | $1.4173$ ($M_1 \in [0.003973, 0.003975]$) | Cubic polynomial `nlinarith` on $[0, 25]$ |
-| Integral decay rate on $[40,42]$ | $\tau_2^+$ | $1.4294$ ($M_2 \in [0.003880, 0.003882]$) | Cubic polynomial `nlinarith` on $[25, 49]$ |
-| Irrationality exponent of $\theta$ | $\kappa$ | $5.7575 \le \mathbf{6}$ | Two-index shift $m' = \lceil 1.05 m \rceil$ (zero Baker/CF/contour) |
-| Short-interval prime exponent | $\tau_0$ | $1 - \frac{c_{\text{ZFR}}}{8 c_{\text{ZFR}} + 2A + 4} \in (0, 1)$ | Stock-Mathlib Littlewood ZFR + Carlson $L^2$ + Perron |
-| Erdős (1944) lower exponent | $c$ | $\frac{1 - \tau_0}{8} > 0$ (e.g. $\frac{1}{96}$ at $\tau_0 = \frac{7}{8}$) | Dual prime-swap + Dirichlet `exists_int_int_abs_mul_sub_le` |
-| Nicolas (1971) benefit decay | $\gamma$ | $\theta \frac{1 - \tau_0}{15} > 0$ | CF-free Dirichlet mesh ($H = \lfloor x^{7\gamma}\rfloor$) |
-| Nicolas (1971) upper exponent | $C$ | $2 + 4\log 2 + \frac{\log((k'+1)/2)}{2\log 2} < \infty$ | `k'' = ⌈4 log x⌉` shortcut + monotone SHCN divisibility $2 N_i \le N_{i+1}$ |
+| Basis identity | $v\log\frac{3}{2} - u\log 2$ | $(v-2u)\log\frac{4}{3} + (v-u)\log\frac{9}{8}$ | Proved algebraically in `Log2Log3Measure.lean`; checked to 340 digits on test pairs in `verify_bounds.py`. |
+| Denominator scale ($n=4m$) | $D_{4m} Q_{4m}$ | $\operatorname{lcm}(1,\dots,4m) \cdot 70 \cdot 2^{2m}$ | Proved for all $m \ge 1$ via $p$-adic valuations in `Log2Log3Measure.lean`; checked with exact `Fraction` (`denom == 1`) and 340-digit `Decimal` series (`< 1e-220`) for $m=1\dots 5$ in `verify_bounds.py`. |
+| Real binomial residue growth | $\sigma_{\text{real}}$ ($R = 14$) | $\le 6.3421$ | Exact `Finset.sum` bound for all $m \ge 1$ in `Log2Log3Measure.lean`; exact `Fraction` check for $m=1\dots 5$ + `float` rate estimate in `verify_bounds.py`. |
+| Piecewise brackets on $g(y)$ | $M_1^\pm, M_2^\pm$ | $M_1 \in [\frac{3973}{10^6}, \frac{3975}{10^6}]$, $M_2 \in [\frac{3880}{10^6}, \frac{3882}{10^6}]$ | Interval-wide polynomial inequalities proved in `Log2Log3Measure.lean`; sampled on a $0.001$-step `Fraction` grid in `verify_bounds.py`. |
+| Irrationality exponent of $\theta$ | $\kappa$ | $\mathbf{6}$ (adapted from `[BHLW24]`, shift $m' = \lceil \tfrac{21}{20} m \rceil$) | Proved for all $v \ge 1, u \in \mathbb{Z}$ in `irrationality_measure_log2_three_halves` (`float` rate $\approx 5.7575 < 6$ in `verify_bounds.py`). |
+| Short-interval prime exponent | $\tau_0$ | $1 - \min\!\bigl(\tfrac{1}{16},\, \frac{c_{\mathrm{ZFR}}}{12(A_{\mathrm{Carl}} + 6)}\bigr) \in [\tfrac{15}{16}, 1)$ | Proved unconditionally in `Erdos381/Hoheisel.lean` (`hoheisel_short_interval_primes`). |
+| Erdős (1944) consecutive gap exponent | $c_{\mathrm{gap}}$ | $\frac{1 - \tau_0}{12} > 0$ ($\alpha = \frac{1 - \tau_0}{6}$, $c_{\mathrm{gap}} = \frac{\alpha}{2}$) | Instantiates existential `erdos_pointwise_next_hcn_gap` in `Erdos381/LowerBound.lean` (`L547–L549`). |
+| Erdős (1944) counting lower exponent | $c$ | $\frac{1 - \tau_0}{24} > 0$ ($c = \frac{c_{\mathrm{gap}}}{2}$) | Instantiates existential `erdos_1944_lower_bound` in `Erdos381/LowerBound.lean` (`L889`). |
+| Nicolas (1971) benefit decay | $\gamma$ | $\theta \frac{1 - \tau_0}{15} > 0$ ($\gamma' = \min(\gamma, \frac{1 - \tau_0}{2})$) | Proved via CF-free Dirichlet mesh in `Erdos381/UpperBound.lean` (`L1591`, `L2351`). |
+| Nicolas (1971) counting upper exponent | $C$ | $C_{\mathrm{band}} + 2 = k' + 4\log 3 + 3$ ($k' = \max(2, \lfloor \frac{2}{\gamma \log 2}\rfloor + 1)$) | Instantiates existential `nicolas_1971_upper_bound` in `Erdos381/UpperBound.lean` (`L3042–L3043`, `L3265`), with `max(C_0, 1 + c)` in `jsp_000315_highly_composite_growth`. |

@@ -1,28 +1,29 @@
 #!/usr/bin/env python3
 """
-Quantitative & Primary-Source Verification Suite for JSP-000315 / Erdos Problem #381
-=====================================================================================
-Verifies every mathematical identity, rational polynomial bound, short-interval swap,
-and explicit constant in the Lean 4.36.0 engineering blueprint (`FULL_PROOF_BLUEPRINT.md`):
+Auxiliary Quantitative Sanity Suite for JSP-000315 / Erdos Problem #381
+=======================================================================
+Companion numerical, sampled-grid, and small-degree exact-rational sanity suite for
+`FULL_PROOF_BLUEPRINT.md` (note: all interval-wide inequalities and asymptotic bounds
+are certified by the Lean 4.36.0 proofs in `Erdos381/*.lean`, not by this script):
 
-1. Exact rational & 250-digit verification of the Baker-free, contour-free, CF-free
-   Pade irrationality measure for theta = log(3/2) / log(2) (adapted from
-   Bouchelaghem-He-Li-Wu, J. Korean Math. Soc. 61 (2024), a = 3, specialized to n = 4m
-   with our constant-bracket shift m' = ceil(1.05 * m)).
-2. Elementary multinomial upper bound on the residue |A_1| (eliminating steepest-descent
-   complex contour asymptotics while preserving an explicit polynomial exponent kappa).
-3. Continued-fraction-free Dirichlet fractional-part mesh lemma for Nicolas (1971) Thm 1.
-4. Empirical computation of all Highly Composite Numbers (HCNs) and Superior Highly
-   Composite Numbers (SHCNs) up to 10^15 via dynamic programming over monotone prime-exponent
-   profiles:
-   - Verification of pure-Bertrand structural bounds (Erdos 1944 Lemmas 1-3).
-   - Verification of Erdos's dual prime-swap strictness max(d(n_1), d(n_2)) > d(n).
-   - Verification of Nicolas (1971) Proposition 1 (benefit decomposition), Proposition 3
-     (ben_eps(A) < eps + log 2), Proposition 5 (squarefree r, s <=> |v_p(A) - v_p(N)| <= 1),
-     and empirical log Q(X) / log log X growth (~ 1.277 as conjectured by Nicolas).
-5. End-to-end explicit constants (c, C) for both:
-   - Classical Ingham/BHLW parameters (tau = 5/8, kappa = 4.13), and
-   - 100% stock-Mathlib v4.36.0 formalization parameters (tau_0 = 7/8, elementary kappa).
+1. Small-degree (`m = 1..5`) exact `Fraction` denominator-clearing checks (`D_{4m} Q_{4m}`),
+   340-digit `Decimal` power-series tolerance checks (`< 1e-220`) for the adapted
+   Bouchelaghem-He-Li-Wu (J. Korean Math. Soc. 61 (2024), a = 3, n = 4m) Pade integrals,
+   and `0.001`-step rational-grid sampling of the piecewise brackets on `g(y)`.
+2. Small-degree (`m = 1..5`) exact `Fraction` check of the `R = 14` real binomial upper
+   bound on `|A_1|`, paired with floating-point (`math.log`) rate estimates for `kappa`.
+3. Floating-point checks (`H = 50, 200, 1000`) illustrating the continued-fraction-free
+   Dirichlet fractional-part mesh lemma for Nicolas (1971) Thm 1.
+4. Exact integer dynamic-programming enumeration of all Highly Composite Numbers (HCNs)
+   up to `10^13` (and floating-point SHCN benefit comparisons):
+   - Verification of pure-Bertrand structural bounds (Erdos 1944 Lemma 1) on HCNs `<= 10^13`.
+   - Exact `Fraction` check of Erdos's dual prime-swap strictness `max(r_1, r_2) > 1` on `1 <= s, t < 40`.
+   - Floating-point checks of Nicolas (1971) Proposition 3 (`ben_eps(A) < eps + log 2`).
+5. Illustrative floating-point (`math.log`) end-to-end exponent estimates comparing
+   classical Ingham/BHLW parameters (`tau = 5/8`) against illustrative short-interval values
+   (`tau_0 = 7/8, 15/16`; in the Lean proofs, `Challenge.lean` asserts existential `c, C > 0`,
+   instantiated with `c_gap = (1 - tau_0)/12`, `c = (1 - tau_0)/24`, and `C = C_band + 2`
+   where `C_band = k' + 4*log(3) + 1`).
 """
 
 from decimal import Decimal, getcontext
@@ -599,44 +600,46 @@ def verify_section_3_empirical_hcn_and_nicolas():
 
 def verify_section_4_explicit_constants(kappa_elem: float, kappa_bhlw: float):
     print("\n" + "=" * 78)
-    print("4. VERIFYING EXPLICIT END-TO-END CONSTANTS (c, C) FOR LEAN 4.36.0 BLUEPRINT")
+    print("4. ILLUSTRATIVE FLOATING-POINT EXPONENT ESTIMATES (LEAN WITNESS FORMULAS)")
     print("=" * 78)
     theta = math.log(1.5) / math.log(2.0)
 
     cases = [
         ("Classical Ingham (tau=5/8) + BHLW saddle (kappa=4.13, CF)", 5.0 / 8.0, kappa_bhlw, True),
-        ("Stock-Mathlib Hoheisel (tau_0=7/8, 1-prime) + Elem Cauchy/Shift Pade (CF-free)", 7.0 / 8.0, kappa_elem, False),
-        ("Stock-Mathlib Hoheisel (tau_0=15/16, 1-prime) + Elem Cauchy/Shift Pade (CF-free)", 15.0 / 16.0, kappa_elem, False),
+        ("Illustrative tau_0=7/8 + Lean witness formulas (kappa=6, CF-free)", 7.0 / 8.0, 6.0, False),
+        ("Illustrative tau_0=15/16 + Lean witness formulas (kappa=6, CF-free)", 15.0 / 16.0, 6.0, False),
     ]
 
     for label, tau, kap, uses_full_asymptotic_and_cf in cases:
         if uses_full_asymptotic_and_cf:
             # Erdos (1944): c < (1 - tau) / 4
             c_sup = (1.0 - tau) / 4.0
-            c_explicit = 0.09
+            c_gap = 0.09
+            c_count = 0.09
             # Nicolas (1971): gamma = theta * (1 - tau) / (kap + 1)
             gamma = theta * (1.0 - tau) / (kap + 1.0)
+            k_prime = int(math.floor(1.0 / (2.0 ** gamma - 1.0)))
+            C_band = 1.0 + math.log((k_prime + 1.0) / 2.0) / (2.0 * math.log(2.0))
+            C_witness = math.ceil(C_band + 0.5)
         else:
-            # 1-prime-per-(z, z+z^tau_0] interface + CF-free Dirichlet mesh:
-            # Erdos swap balance: 3*alpha = (1 - tau_0)/2 => c < (1 - tau_0)/6
+            # Exact Lean witness formulas in LowerBound.lean & UpperBound.lean:
+            # alpha = (1 - tau_0)/6, c_gap = alpha/2 = (1 - tau_0)/12, c = c_gap/2 = (1 - tau_0)/24
             c_sup = (1.0 - tau) / 6.0
-            c_explicit = 0.5 * c_sup
-            # Nicolas Thm 1 balance with H^2 / x_2^{1-tau_0} + H^{-1/(kap+1)}:
-            # H = x^{gamma * (kap + 1)} => 2*gamma*(kap + 1) + gamma = theta * (1 - tau_0)
+            c_gap = (1.0 - tau) / 12.0
+            c_count = (1.0 - tau) / 24.0
+            # UpperBound.lean: gamma = theta * (1 - tau_0) / 15 (at kap = 6)
             gamma = theta * (1.0 - tau) / (2.0 * kap + 3.0)
+            k_prime = max(2, int(math.floor(2.0 / (gamma * math.log(2.0)))) + 1)
+            C_band = k_prime + 4.0 * math.log(3.0) + 1.0
+            C_witness = C_band + 2.0
 
-        k_prime = int(math.floor(1.0 / (2.0 ** gamma - 1.0)))
-        c3_inf = math.log((k_prime + 1.0) / 2.0) / (2.0 * math.log(2.0))
-        C_inf = 1.0 + c3_inf
-        C_explicit = math.ceil(C_inf + 0.5)
-
-        assert 0 < c_explicit < c_sup
-        assert C_explicit > C_inf > 1.0 + c_explicit
+        assert 0 < c_count <= c_gap < c_sup
+        assert C_witness > 1.0 + c_count
         print(f" * {label}:")
         print(
-            f"     c_max = {c_sup:.5f}  (concrete witness c = {c_explicit:.5f})\n"
-            f"     gamma = {gamma:.6f}  =>  k' = {k_prime:4d}  =>  C_min = {C_inf:.4f}  "
-            f"(concrete witness C = {C_explicit})"
+            f"     alpha = {c_sup:.5f},  c_gap = {c_gap:.5f},  c_count = {c_count:.5f}\n"
+            f"     gamma = {gamma:.6f}  =>  k' = {k_prime:4d}  =>  C_band = {C_band:.4f}  "
+            f"=>  C = {C_witness:.4f}"
         )
 
 

@@ -1,13 +1,14 @@
-# Two-Sided Power-of-Logarithm Growth of Ramanujan's Highly Composite Numbers: Public Mathematical Exposition, Beurling–Hoheisel Obstruction Analysis, and Six-Kernel Specification Audit (`JSP-000315` / Erdős Problem #381)
+# Two-Sided Power-of-Logarithm Growth of Ramanujan's Highly Composite Numbers: Public Mathematical Exposition, Beurling–Hoheisel Obstruction Analysis, and Multi-Kernel Specification Audit (`JSP-000315` / Erdős Problem #381)
 
 **Authors:** Tyler Wildberger ([ORCID: `0009-0004-8896-0539`](https://orcid.org/0009-0004-8896-0539)) and Anugya Sood (*Department of Philosophy, The Hebrew University of Jerusalem*, [ORCID: `0009-0007-0497-5998`](https://orcid.org/0009-0007-0497-5998))[^funding]  
 **Problem Identifiers:** [`JSP-000315`](https://github.com/TheJustinSunPrize/awards/blob/main/problems/catalog-0301-0400.md#JSP-000315) · [Erdős Problem #381](https://www.erdosproblems.com/381) · OEIS [A002182](https://oeis.org/A002182)  
-**Primary Mathematical Sources Audited & Formalized:**
-1. **P. Erdős (1944)**, *"On highly composite numbers"*, *Journal of the London Mathematical Society* **19** (1944), 130–133 (`[Er44]`) — proves $n_{i+1} \le n_i\bigl(1 + (\log n_i)^{-c}\bigr)$ and $Q(x) \ge (\log x)^{1 + c}$ for an explicit constant $c > 0$, and asks whether $Q(x) \gg_k (\log x)^k$ holds for every $k \ge 1$.
+**Primary Mathematical Sources Audited, Adapted & Formalized:**
+1. **P. Erdős (1944)**, *"On highly composite numbers"*, *Journal of the London Mathematical Society* **19** (1944), 130–133 (`[Er44]`) — proves $n_{i+1} \le n_i\bigl(1 + (\log n_i)^{-c}\bigr)$ and $Q(x) \ge (\log x)^{1 + c}$ for a constant $c > 0$, and asks whether $Q(x) > (\log x)^k$ (equivalently, $Q(x) \gg_k (\log x)^k$) holds eventually for every $k \ge 1$.
 2. **J.-L. Nicolas (1971)**, *"Répartition des nombres hautement composés de Ramanujan"*, *Canadian Journal of Mathematics* **23** (1971), 116–130 (`[Ni71]`) — proves $Q(x) \le (\log x)^C$ for a finite constant $C > 1$, resolving Erdős's 1944 question negatively.
-3. **G. Hoheisel (1930)**, *"Primzahlprobleme in der Analysis"*, *Sitzungsberichte der Preussischen Akademie der Wissenschaften* (1930), 580–588 — proves the existence of primes in short intervals $(y, y + y^{\tau_0}]$ for a fixed exponent $\tau_0 < 1$.
+3. **A. Bouchelaghem, Y. He, Y. Li, and Q. Wu (2024)**, *"On the linear independence measures of logarithms of rational numbers. II"*, *Journal of the Korean Mathematical Society* **61** (2024), no. 2, 293–307 (`[BHLW24]`, `https://doi.org/10.4134/JKMS.j230159`) — constructs explicit 1D real Padé integrals on $[35, 40]$ and $[40, 42]$ yielding an effective polynomial linear independence measure for $(1, \log(4/3), \log(9/8))$.
+4. **G. Hoheisel (1930)**, *"Primzahlprobleme in der Analysis"*, *Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-Mathematische Klasse* (1930), 580–588 (`[Ho30]`, [zbMATH / JFM `56.0172.02`](https://zbmath.org/56.0172.02)) — proves the existence of primes in short intervals $(y, y + y^{\tau_0}]$ for a fixed exponent $\tau_0 < 1$.
 
-**Formalization Toolchain & Verification Regime:** `leanprover/lean4:v4.36.0` + stock `Mathlib` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`), `24,046` lines across `12` Lean modules; **`0` `sorry`s**, **`0` custom axioms**, **`0` unproved hypotheses**, **`0` `native_decide` (`Lean.ofReduceBool`)**, standard axioms `{propext, Classical.choice, Quot.sound}` only; independently verified across **6 proof kernels**: `leanchecker`, `leanchecker-paranoid`, `lean4lean`, `nanoda_bin`, `con-leche`, and `con-ron`.
+**Formalization Toolchain & Verification Regime:** `leanprover/lean4:v4.36.0` + stock `Mathlib` (`fc4f59e577feb1a4956671bc04ac18aaaf8cd842`), `24,046` lines across `12` Lean modules; **`0` `sorry`s**, **`0` custom axioms**, **`0` unproved hypotheses**, **`0` `native_decide` (`Lean.ofReduceBool`)**, standard axioms `{propext, Classical.choice, Quot.sound}` only; verified by Palomar's `lake comparator` pipeline across **3 distinct kernels** (Lean's C++ kernel, `con-ron`, `nanoda_bin`) and separately replayed by the authors across Lean's two standalone C++ `.olean` replay modes (`leanchecker --fresh`, `leanchecker-paranoid`) plus two additional external `leanexport` checkers (`con-leche`, `lean4lean`), covering **5 distinct proof-kernel implementations** in total.
 
 [^funding]: This research was supported by the Israel Science Foundation within the MAPATZ program (Grant No. 399/23).
 
@@ -22,8 +23,9 @@ In accordance with the **Justin Sun Prize × MathDB** exposition guidelines, thi
 | Definition of highly composite numbers and superior highly composite numbers $N_\varepsilon = \prod_p p^{\lfloor (p^\varepsilon - 1)^{-1} \rfloor}$; dyadic lower bound $Q(x) \ge \lfloor \log_2 x \rfloor + 1$ | S. Ramanujan (*Proc. London Math. Soc.* (2) **14** (1915), 347–409) | Classical; formalized unconditionally in `Erdos381/Basic.lean` and `Erdos381/AnalyticTools.lean`. |
 | Consecutive highly composite gap $n_{i+1} \le n_i(1 + (\log n_i)^{-c})$ and lower bound $Q(x) \ge (\log x)^{1+c}$ ($c > 0$) via dual two-scale prime swaps and Hoheisel short-interval primes | P. Erdős (*J. London Math. Soc.* **19** (1944), 130–133) | Classical; formalized unconditionally in `Erdos381/LowerBound.lean` + `Erdos381/Hoheisel.lean`. |
 | Superior highly composite benefit-deficit calculus and upper bound $Q(x) \le (\log x)^C$, refuting $\forall k \ge 1,\ Q(x) \gg_k (\log x)^k$ | J.-L. Nicolas (*Canad. J. Math.* **23** (1971), 116–130) | Classical; formalized unconditionally in `Erdos381/UpperBound.lean` + `Erdos381/Hoheisel.lean`. |
+| Explicit 1D real Padé integral construction ($a = 3, m = 1$ on $[35, 40]$ and $[40, 42]$) for polynomial linear independence measures of $(1, \log(4/3), \log(9/8))$ | A. Bouchelaghem, Y. He, Y. Li, and Q. Wu (*J. Korean Math. Soc.* **61** (2) (2024), 293–307) | Adapted (`relationship: adapts`) in `Erdos381/Log2Log3Measure.lean` to prove $\bigl|v \log_2(3/2) - u\bigr| \ge c_1 v^{-6}$. |
 | Short-interval prime existence $\pi(y + y^{\tau_0}) - \pi(y) \ge 1$ ($\tau_0 < 1$) via Littlewood's zero-free region and Carlson's $L^2$ zero-density theorem | J. E. Littlewood (1924), F. Carlson (1920), G. Hoheisel (1930) | Classical; formalized unconditionally from scratch on stock Mathlib in `Erdos381/HoheiselZFR.lean`, `Erdos381/HoheiselZeroDensity.lean`, and `Erdos381/Hoheisel.lean`. |
-| Baker-free real-variable Padé proof of $\bigl|v \log_2(3/2) - u\bigr| \ge c_1 v^{-6}$, Six-Exponentials-free finite tie-toggling zero-benefit anchor, cubic B-spline Mellin + `dslope` contour architecture for Hoheisel, and 6-kernel `24,046`-line Lean 4.36.0 formalization | **T. Wildberger & A. Sood** (The Hebrew University of Jerusalem, 2026) | Verified analytically, via 340-digit exact rational checks in [`blueprint/verify_bounds.py`](./blueprint/verify_bounds.py), and across all 6 Lean 4.36.0 kernels (`EXIT 0`). |
+| Even half-degree ($n = 4m$) real-binomial ($R = 14$) and two-index piecewise rational shift ($m' = \lceil \tfrac{21}{20} m \rceil$) specialization of `[BHLW24]`, Six-Exponentials-free finite tie-toggling zero-benefit anchor, cubic B-spline Mellin + `dslope` contour architecture for Hoheisel, and `24,046`-line Lean 4.36.0 formalization | **T. Wildberger & A. Sood** (The Hebrew University of Jerusalem, 2026) | Certified in Lean 4.36.0 across 5 distinct kernel implementations (`EXIT 0`), with auxiliary rational, grid-sampled, and numerical sanity checks in [`blueprint/verify_bounds.py`](./blueprint/verify_bounds.py). |
 
 ---
 
@@ -95,8 +97,8 @@ Nicolas's upper bound (`Erdos381/UpperBound.lean`, `3,505` lines) rests on a str
 
 ```mermaid
 flowchart TD
-    subgraph L1["Pillar 1: Baker-Free Diophantine Repulsion (Log2Log3Measure.lean, 2,371 lines)"]
-        PADE["Explicit Real-Variable Pade Integral I_n = int_0^1 t^n (1-t)^n / (1 + t/2)^(n+1) dt"]
+    subgraph L1["Pillar 1: Adapted BHLW (2024) Diophantine Repulsion (Log2Log3Measure.lean, 2,371 lines)"]
+        PADE["Adapted Bouchelaghem-He-Li-Wu (2024) Real Pade Integrals on [35, 40] & [40, 42] (n = 4m)"]
         REP["irrationality_measure_log2_three_halves: |v * log_2(3/2) - u| >= c_1 / v^6"]
         PADE --> REP
     end
@@ -135,15 +137,13 @@ Rather than leaving `ShortIntervalPrimeHypothesis` as an unproved assumption, we
    $$E_\eta(s) \;:=\; \frac{1}{\eta}\operatorname{dslope}\bigl(z \mapsto e^{\eta z},\, 0\bigr)(s), \qquad K_y(s) \;:=\; y^s \bigl(E_\eta(s)\bigr)^4 \qquad \Bigl(\eta = \tfrac{1}{4}\log(1 + y^{\tau_0 - 1})\Bigr).$$
    Expanding $(e^{\eta s} - 1)^4$ evaluates $\frac{1}{2\pi}\int_{\mathbb{R}} K_y(\sigma_1 + it) n^{-(\sigma_1 + it)}\,dt$ cleanly by elementary contour shifting of $e^{az}/z^4$ (zero distributional Fourier inversion needed!) to the nonnegative compactly supported cubic B-spline `bSpline4` on $(y, y + y^{\tau_0})$. Subdividing the zero-avoiding contour box $[\sigma_{\mathrm{half}}, \sigma_1] \times [-T_1, T_1]$ into unit-height strips and factoring `riemannZeta₁` on each strip by iterated `dslope` + Maximum Modulus Principle extracts the pole $K_y(1) \ge y$ minus the zero sum $\sum_\rho K_y(\rho) = o(y)$ with zero meromorphic-residue library dependencies!
 
-### 2.2 Obstruction 2 — Bypassing Baker's Theorem via Real-Variable Padé Approximation on $\log(3/2)$ and $\log 2$
+### 2.2 Obstruction 2 — Bypassing Baker's Theorem by Adapting Bouchelaghem–He–Li–Wu (2024) Padé Integrals
 
-Stock Mathlib does not contain Baker's theory of linear forms in logarithms. To formalize the Diophantine repulsion needed in Nicolas's upper bound without external axioms, `Erdos381/Log2Log3Measure.lean` (`2,371` lines) constructs explicit **Beukers/Alladi–Robinson real-variable Padé approximants** to $\log(1 + x)$ at $x = 1/2$ ($\log(3/2)$) and $x = 1$ ($\log 2$):
+Stock Mathlib does not contain Baker's theory of linear forms in logarithms. To formalize the polynomial Diophantine repulsion needed in Nicolas's Theorem 1 without external axioms, `Erdos381/Log2Log3Measure.lean` (`2,371` lines) adapts the explicit 1D real Padé integral construction of **Bouchelaghem, He, Li, and Wu (2024)** (`[BHLW24]`, Theorem 3.1 and Corollary 3.3 at $a = 3, m = 1$) for $\theta_1 = \log(4/3) = 2\log 2 - \log 3$ and $\theta_2 = \log(9/8) = 2\log 3 - 3\log 2$, where $v \log(3/2) - u \log 2 = (v - 2u)\theta_1 + (v - u)\theta_2$:
 
-- Consider the shifted Legendre-type Padé integrals
-  $$I_n(x) \;:=\; \int_0^1 \frac{t^n (1 - t)^n}{(1 + x t)^{n + 1}}\,dt \;=\; A_n(x) \log(1 + x) - B_n(x),$$
-  where $A_n(x) \in \mathbb{Z}[1/x]$ and $\mathrm{lcm}(1, \dots, n+1)\cdot B_n(x)$ clear to explicit integers after scaling by $d_{n+1} = \mathrm{lcm}(1, \dots, n+1) \le e^{(1 + o(1))n}$ (bounded via Chebyshev's $\psi(n+1)$ in stock Mathlib!).
-- Evaluating the saddle-point maximum $\max_{t \in [0, 1]} \frac{t(1 - t)}{1 + t/2} = \bigl(3 - 2\sqrt{2}\bigr) \cdot 2? = (\sqrt{3} - \sqrt{2})^2$-type base (`12 - 8√2 < e^{-1}`) ensures that after multiplying by $2^n d_{n+1}$, the linear remainder $R_n = P_n \log(3/2) - Q_n$ **decays exponentially** ($0 < |R_n| \le \rho^n$ with $\rho < 1$) while the integer coefficients grow at most exponentially ($|P_n|, |Q_n| \le M^n$).
-- Pairing this sequence of non-collinear integer forms against any candidate rational approximation $u / v$ to $\log_2(3/2) = \frac{\log(3/2)}{\log 2}$ proves **`irrationality_measure_log2_three_halves`** (`Log2Log3Measure.lean` `L2346`):
+- Specializing `[BHLW24]` to **even half-degrees $n = 4m$** ($m \ge 1$) with kernel polynomial $H(x) := (x - 28)(x - 30)(x - 35)^2(x - 40)(x - 42)$ and integrand $F_{4m}(x) := \frac{H(x)^{2m}}{x^{4m+1}(70 - x)^{4m+1}} > 0$ on $(35, 40) \cup (40, 42)$, rescaling by $x = 70 w$ and multiplying by $D_{4m} Q_{4m}$ with $D_{4m} = \operatorname{lcm}(1, \dots, 4m)$ (bounded via Chebyshev's $\psi$ / `WeakPNT` in stock Mathlib) and $Q_{4m} = 70 \cdot 2^{2m}$ yields simultaneous integer linear forms $I_1(4m) = D_{4m} Q_{4m} \int_{35}^{40} F_{4m}(x)\,dx = r_{4m}\theta_1 - P_{4m}^{(1)} > 0$ and $I_2(4m) = D_{4m} Q_{4m} \int_{40}^{42} F_{4m}(x)\,dx = r_{4m}\theta_2 - \tilde{P}_{4m}^{(2)} > 0$.
+- In place of complex steepest-descent contour asymptotics and Hata determinant elimination, our Lean specialization bounds $|r_{4m}|$ by a pure real-variable negative-binomial expansion of $H(x)^{2m}(70 - x)^{-(4m+1)}$ at $R = 14$ ($H(-14)^{2m} / (14^{4m} \cdot 56^{4m+1})$) and brackets $g(y) = \frac{y(y - 25)(y - 49)}{(1225 - y)^2}$ ($y = (x - 35)^2$) by exact rational cubics on $[0, 25]$ and $[25, 49]$ (`nlinarith`), evaluating at the two-index shift $\tilde{m} \in \{m,\, \lceil \tfrac{21}{20} m \rceil\}$ so $q_1 I_1 + q_2 I_2$ cannot cancel at both indices.
+- Combining these two-index real Padé forms against any candidate rational approximation $u / v$ to $\log_2(3/2) = \frac{\log(3/2)}{\log 2}$ proves **`irrationality_measure_log2_three_halves`** (`Log2Log3Measure.lean` `L2346`):
   $$\exists c_1 > 0,\quad \forall v \in \mathbb{N}_{\ge 1},\ \forall u \in \mathbb{Z},\qquad \left|v \cdot \frac{\log(3/2)}{\log 2} - u\right| \;\ge\; \frac{c_1}{v^6}.$$
 
 ### 2.3 Obstruction 3 — Bypassing the Six Exponentials Theorem via Finite Zero-Benefit Tie-Toggling
@@ -156,7 +156,7 @@ Thus **every** intermediate toggle step along $\{p_1, \dots, p_k\}$ is a **zero-
 
 ---
 
-## 3. Specification Integrity Audit (`Challenge.lean`, `Audit.lean`, and Six Independent Proof Kernels)
+## 3. Specification Integrity Audit (`Challenge.lean`, `Audit.lean`, and Multi-Kernel Verification)
 
 ### 3.1 Line-by-Line Anti-Vacuity Audit of `Challenge.lean` (`Erdos381Challenge`)
 
@@ -173,22 +173,25 @@ Thus **every** intermediate toggle step along $\{p_1, \dots, p_k\}$ is a **zero-
    [`Solution.lean`](./Solution.lean) (`L72–L75`) proves `highlyCompositeCountNat x = Erdos381.highlyCompositeCount (x : ℝ)` for every `x : ℕ` and discharges **both** two-sided theorems:
    - `Erdos381Challenge.jsp_000315_highly_composite_growth` (`∀ᶠ x : ℝ in atTop`)
    - `Erdos381Challenge.jsp_000315_highly_composite_growth_nat` (`∀ᶠ x : ℕ in atTop`)
-3. **Full Original Scope (`[Er44]` + `[Ni71]` + Erdős #381 Negation):**  
-   Together with `erdos_pointwise_next_hcn_gap`, `erdos_1944_lower_bound`, `nicolas_1971_upper_bound`, `erdos_381_neg`, and `erdos_381_neg_monic`, all **7** public theorems in `comparator.json` enforce `0 < c` and `1 + c ≤ C`, preventing any degenerate $c = 0$ or vacuous existential witness.
+3. **Full Original Scope (`[Er44]` + `[Ni71]` + Equivalent Erdős #381 Negations):**  
+   Together with `erdos_pointwise_next_hcn_gap`, `erdos_1944_lower_bound`, `nicolas_1971_upper_bound`, `erdos_381_neg`, and `erdos_381_neg_monic`, the **7** public theorems in `comparator.json` state **existential** constants enforcing `0 < c` and `1 + c ≤ C` (preventing any degenerate $c = 0$ or vacuous existential witness; internally, the Lean proofs instantiate $\tau_0 = 1 - \min(1/16, c_{\mathrm{ZFR}} / (12(A_{\mathrm{Carl}} + 6)))$, $c_{\mathrm{gap}} = (1 - \tau_0)/12$, $c = (1 - \tau_0)/24$, and $C = C_{\mathrm{band}} + 2$ with $C_{\mathrm{band}} = k' + 4 \log 3 + 1$). Note also that under universal quantification over all $k \ge 1$, the positive-constant negation `erdos_381_neg` ($\neg \forall k \ge 1,\ \exists c_k > 0,\ \forall^\infty x,\ c_k(\log x)^k \le Q(x)$) and the monic negation `erdos_381_neg_monic` ($\neg \forall k \ge 1,\ \forall^\infty x,\ (\log x)^k \le Q(x)$) are **equivalent**: taking $c_k = 1$ passes from monic to positive-constant at exponent $k$, while $c_{k+1}(\log x)^{k+1} \le Q(x)$ implies $(\log x)^k \le Q(x)$ once $\log x \ge 1 / c_{k+1}$. Providing both declarations covers both `erdosproblems.com/381`'s asymptotic $Q(x) \gg_k (\log x)^k$ phrasing and Erdős's literal 1944 monic question directly.
 
-### 3.2 Six-Kernel Sandboxed `bubblewrap` Verification Manifest
+### 3.2 Multi-Kernel Verification Manifest (Palomar 3-Kernel Check vs. Author-Run Replay & External Checkers)
 
-[`Audit.lean`](./Audit.lean) enforces at compile time (`collectAxioms`) that all **37** foundational, Diophantine, ZFR, zero-density, Hoheisel, Erdős (1944), Nicolas (1971), and `Erdos381Challenge` theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (`0` `sorryAx`, `0` custom axioms, `0` `Lean.ofReduceBool`). On Ubuntu 24.04 (`leanprover/lean4:v4.36.0`, `bubblewrap 0.9.0`), `Solution` passed all **six** independent proof kernels:
+[`Audit.lean`](./Audit.lean) enforces at compile time (`collectAxioms`) that all **37** foundational, Diophantine, ZFR, zero-density, Hoheisel, Erdős (1944), Nicolas (1971), and `Erdos381Challenge` theorems depend strictly on `[propext, Classical.choice, Quot.sound]` (`0` `sorryAx`, `0` custom axioms, `0` `Lean.ofReduceBool`). We distinguish **five distinct proof-kernel implementations** from **two standalone C++ `.olean` replay modes**, and attribute Palomar's automated run separately from the authors' local Ubuntu 24.04 (`leanprover/lean4:v4.36.0`, `bubblewrap 0.9.0`) verification runs:
 
-| Proof Kernel | Architecture & Isolation | Verdict & Verified Declaration Count |
+1. **Palomar Registry Official Mechanical Verification (`PalomarSubmission` Actions run `50407462039`):**  
+   Palomar ran `lake comparator` under Linux `bubblewrap` against `Challenge.lean`, `Solution.lean`, and `comparator.json`, verifying statement/definition/axiom parity and replaying the exported proof across **3 distinct kernel implementations**: **Lean's C++ kernel**, **`con-ron`**, and **`nanoda`** (`nanoda_bin`). Locally on Linux (with `bwrap` installed), `./scripts/verify-comparator.sh` reproduces this exact 3-kernel check by registering the toolchain's bundled `nanoda_bin` and `con-ron` binaries in a temporary config and invoking `lake comparator --config "$config"` (`Your solution is okay!`, `EXIT 0`).
+2. **Separate Author-Run Replay Modes & Additional External Kernels (Ubuntu 24.04, `leanprover/lean4:v4.36.0`):**  
+   Separately from Palomar's run, the authors executed Lean's C++ kernel in two standalone `.olean` replay modes and checked the `leanexport` (`lean4export 3.1.0`) NDJSON declaration stream against two additional independent external kernels (`con-leche` and `lean4lean`):
+
+| Checker / Kernel | Distinct Kernel Implementation vs. Replay Mode | Command Run & Verdict |
 | :--- | :--- | :--- |
-| **`lake comparator` (`Lean default kernel`)** | `bubblewrap` read-only root + empty network namespace; checks `Challenge` vs `Solution` statement/definition parity, axiom closure, and C++ reference kernel replay | **`Your solution is okay!` (`EXIT 0`, `6m 39.7s`)** |
-| **`leanchecker`** | Standalone C++ kernel `.olean` replay (`lake env leanchecker Solution`) | **`EXIT 0` (`15.3s`)** |
-| **`leanchecker-paranoid`** | Hardened paranoid-mode kernel declaration & universe/inductive replay | **`EXIT 0` (`14.8s`)** |
-| **`con-ron`** | Independent external kernel run inside `bubblewrap` (`./scripts/verify-comparator.sh`) | **`con-ron: accepted 73241 declarations (--verified)` (`EXIT 0`)** |
-| **`nanoda_bin`** | Independent external kernel written in safe Rust, run inside `bubblewrap` (`./scripts/verify-comparator.sh`) | **`nanoda kernel accepts the solution` (`EXIT 0`)** |
-| **`con-leche`** | Independent external kernel (`--verified --jobs=4` on `lean4export 3.1.0` NDJSON stream, backed by `ConLeche.no_proof_of_False`) | **`con-leche: accepted 73237 declarations (--verified)` (`EXIT 0`, `1m 33.2s`)** |
-| **`lean4lean`** | Self-hosted pure-Lean 4 kernel (`--import` on `lean4export 3.1.0` NDJSON stream; Carneiro) | **`checked 73238 declarations` (`EXIT 0`, `4m 57.9s`)** |
+| **`lake comparator` (`Lean`, `con-ron`, `nanoda_bin`)** | **3 distinct kernels** (Lean's C++ kernel, bundled `con-ron`, bundled Rust `nanoda_bin`), sandboxed by `lake comparator` via `bwrap` | Palomar run `50407462039` (`PASS`), mirrored locally on Linux by `LEAN_NUM_THREADS=2 ./scripts/verify-comparator.sh` (`Your solution is okay!`, `73,241` declarations in `con-ron`, `EXIT 0`). |
+| **`leanchecker --fresh`** | **Replay mode** of Lean's C++ kernel (fresh `.olean` environment replay) | Author run: `lake env leanchecker --fresh Solution` (`EXIT 0`, `15.3s`). |
+| **`leanchecker-paranoid`** | **Replay mode** of Lean's C++ kernel (hardened paranoid declaration/universe/inductive replay) | Author run: `leanchecker-paranoid` (`EXIT 0`, `14.8s`). |
+| **`con-leche`** | **4th distinct kernel implementation** (external verified fold checker backed by `ConLeche.no_proof_of_False` on `lean4export 3.1.0` NDJSON) | Author run: `con-leche --verified --jobs=4` on exported `Solution` NDJSON (`accepted 73237 declarations (--verified)`, `EXIT 0`, `1m 33.2s`). |
+| **`lean4lean`** | **5th distinct kernel implementation** (Carneiro's self-hosted pure-Lean 4 kernel on `lean4export 3.1.0` NDJSON) | Author run: `lean4lean --import` on exported `Solution` NDJSON (`checked 73238 declarations`, `EXIT 0`, `4m 57.9s`). |
 
 ---
 
@@ -200,7 +203,7 @@ Thus **every** intermediate toggle step along $\{p_1, \dots, p_k\}$ is a **zero-
 | [`Solution.lean`](./Solution.lean) | `146` | Unconditional Palomar solution module discharging all `7` `Challenge.lean` theorems (`comparator.json`). |
 | [`Erdos381/Basic.lean`](./Erdos381/Basic.lean) | `1,556` | `IsHighlyComposite`, `highlyCompositeCount`, `Nat.divisors.card` & `Finset.Icc` equivalences, divisor-record projection, prime-swap ratios, exponent antitonicity, primorial divisibility, and Erdős (1944) Lemmas 1–3. |
 | [`Erdos381/AnalyticTools.lean`](./Erdos381/AnalyticTools.lean) | `1,186` | Dirichlet simultaneous/rational approximation, Chebyshev prime-interval bounds, and Ramanujan–Nicolas superior highly composite envelope (`superiorHCN`, `optExp`, `localGain`, `benefit`). |
-| [`Erdos381/Log2Log3Measure.lean`](./Erdos381/Log2Log3Measure.lean) | `2,371` | Baker-free real-variable Padé proof of `irrationality_measure_log2_three_halves` ($\bigl|v \log_2(3/2) - u\bigr| \ge c_1 v^{-6}$). |
+| [`Erdos381/Log2Log3Measure.lean`](./Erdos381/Log2Log3Measure.lean) | `2,371` | Adapted Bouchelaghem–He–Li–Wu (2024) real-variable Padé proof of `irrationality_measure_log2_three_halves` ($\bigl|v \log_2(3/2) - u\bigr| \ge c_1 v^{-6}$). |
 | [`Erdos381/LowerBound.lean`](./Erdos381/LowerBound.lean) | `1,018` | `ShortIntervalPrimeHypothesis`, disjoint-block prime clusters, `dual_swap_strict_divisor_gain` ($3^s \neq 2^{t+s}$), `erdos_pointwise_next_hcn_gap_of_shortInterval`, and `erdos_1944_lower_bound_of_shortInterval`. |
 | [`Erdos381/UpperBound.lean`](./Erdos381/UpperBound.lean) | `3,505` | Finite tie-toggling `exists_zeroBenefit_for_divisor_target`, continued-fraction-free Dirichlet benefit mesh, and Nicolas (1971) Propositions 2–6 and Theorems 1, 3, and 4 (`nicolas_1971_upper_bound_of_shortInterval`). |
 | [`Erdos381/HoheiselZFR.lean`](./Erdos381/HoheiselZFR.lean) | `5,249` | Kusmin–Landau + $k$-fold Weyl–van der Corput differencing, Landau–Blaschke–`BorelCaratheodory` decomposition, and `littlewood_zero_free_region`. |
@@ -213,11 +216,12 @@ Thus **every** intermediate toggle step along $\{p_1, \dots, p_k\}$ is a **zero-
 ## References
 
 1. **[AE44]** L. Alaoglu and P. Erdős, *On highly composite and similar numbers*, Transactions of the American Mathematical Society **56** (1944), 448–469.
-2. **[Ca20]** F. Carlson, *Über die Nullstellen der Dirichletschen Reihen und der Riemannschen $\zeta$-Funktion*, Arkiv för Matematik, Astronomi och Fysik **15** (1920), No. 20, 1–28.
-3. **[Er44]** P. Erdős, *On highly composite numbers*, Journal of the London Mathematical Society **19** (1944), 130–133.
-4. **[Ho30]** G. Hoheisel, *Primzahlprobleme in der Analysis*, Sitzungsberichte der Preussischen Akademie der Wissenschaften (1930), 580–588.
-5. **[In37]** A. E. Ingham, *On the difference between consecutive primes*, Quarterly Journal of Mathematics **8** (1937), 255–266.
-6. **[Li24]** J. E. Littlewood, *On the zeros of the Riemann zeta-function*, Proceedings of the Cambridge Philosophical Society **22** (1924), 295–318.
-7. **[Ni71]** J.-L. Nicolas, *Répartition des nombres hautement composés de Ramanujan*, Canadian Journal of Mathematics **23** (1971), 116–130.
-8. **[Ni88]** J.-L. Nicolas, *On highly composite numbers*, in *Ramanujan Revisited* (Urbana-Champaign, 1987), Academic Press (1988), 215–244.
-9. **[Ra15]** S. Ramanujan, *Highly composite numbers*, Proceedings of the London Mathematical Society (2) **14** (1915), 347–409.
+2. **[BHLW24]** A. Bouchelaghem, Y. He, Y. Li, and Q. Wu, *On the linear independence measures of logarithms of rational numbers. II*, Journal of the Korean Mathematical Society **61** (2024), no. 2, 293–307 (`https://doi.org/10.4134/JKMS.j230159`).
+3. **[Ca20]** F. Carlson, *Über die Nullstellen der Dirichletschen Reihen und der Riemannschen $\zeta$-Funktion*, Arkiv för Matematik, Astronomi och Fysik **15** (1920), No. 20, 1–28.
+4. **[Er44]** P. Erdős, *On highly composite numbers*, Journal of the London Mathematical Society **19** (1944), 130–133.
+5. **[Ho30]** G. Hoheisel, *Primzahlprobleme in der Analysis*, Sitzungsberichte der Preussischen Akademie der Wissenschaften, Physikalisch-Mathematische Klasse (1930), 580–588 ([zbMATH / JFM `56.0172.02`](https://zbmath.org/56.0172.02)).
+6. **[In37]** A. E. Ingham, *On the difference between consecutive primes*, Quarterly Journal of Mathematics **8** (1937), 255–266.
+7. **[Li24]** J. E. Littlewood, *On the zeros of the Riemann zeta-function*, Proceedings of the Cambridge Philosophical Society **22** (1924), 295–318.
+8. **[Ni71]** J.-L. Nicolas, *Répartition des nombres hautement composés de Ramanujan*, Canadian Journal of Mathematics **23** (1971), 116–130.
+9. **[Ni88]** J.-L. Nicolas, *On highly composite numbers*, in *Ramanujan Revisited* (Urbana-Champaign, 1987), Academic Press (1988), 215–244.
+10. **[Ra15]** S. Ramanujan, *Highly composite numbers*, Proceedings of the London Mathematical Society (2) **14** (1915), 347–409.
