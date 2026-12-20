@@ -1,6 +1,8 @@
 # JSP-000315 / Erdős Problem #381 — Complete Lean 4.36.0 Engineering Blueprint
 
-**Target Toolchain:** `leanprover/lean4:v4.36.0` (100% stock Mathlib `v4.36.0`, `sorry`-free, `native_decide`-free, `axiom`-free)  
+**Co-Authors:** Tyler Wildberger ([ORCID: `0009-0004-8896-0539`](https://orcid.org/0009-0004-8896-0539)) and Anugya Sood (*Department of Philosophy, The Hebrew University of Jerusalem*, [ORCID: `0009-0007-0497-5998`](https://orcid.org/0009-0007-0497-5998); ISF MAPATZ Grant No. 399/23)  
+**Target Toolchain:** `leanprover/lean4:v4.36.0` (100% stock Mathlib `v4.36.0`; **`0` `sorry`s in `Solution.lean` and all proof/audit modules**, with [`Challenge.lean`](../Challenge.lean) containing only the `7` intentional Palomar `lake comparator` challenge target `sorry` placeholders and `0` `sorry`s in definitions; `0` `native_decide`; `0` custom axioms)  
+**Multi-Kernel Verification Record:** Verified in Palomar CI (`PalomarSubmission` workflow `50507811807`, submission `jrcezqt8gj0r`, commit `02a1870e2cd45846315ddce633f176a27f5c58ef`; earlier pre-polish revision `df8f618ccf9eb6039b2b2c75bbd14b88054ee990` verified in workflow `50407462039`) across Lean `4.36.0`'s default C++ kernel, Lean `4.36.0`'s `nanoda_bin`, and Palomar's separately pinned **`con-ron` release binary from Lean `v4.37.0-rc2`** (`accepted 73245 declarations (--verified)`), and separately replayed locally by the authors on initial proof commit `f31d16831964a8589435bd771a261e262c4b1e76` (identical Lean proof terms) using Lean `4.36.0`'s bundled `con-ron` (`73,241` declarations) and `nanoda_bin`, `leanchecker --fresh Solution`, `leanchecker-paranoid`, and `lean4export 3.1.0` NDJSON checks via `con-leche --verified` (`73,237` declarations) and `lean4lean --import` (`73,238` declarations).  
 **Companion Quantitative Sanity Suite:** [`blueprint/verify_bounds.py`](verify_bounds.py) (verified exit `0`; performs exact `Fraction` denominator-clearing and $R=14$ binomial residue checks for $m = 1, \dots, 5$ and exact DP enumeration of highly composite numbers $\le 10^{13}$, paired with 340-digit `Decimal` series tolerance checks, $0.001$-step rational-grid sampling of $g(y)$, and floating-point exponent estimates — all interval-wide inequalities and asymptotic bounds are certified in Lean)
 
 ---
@@ -32,70 +34,105 @@
 
 ---
 
-## 2. Canonical `Challenge.lean` Definitions & Theorem Statements
+## 2. Canonical `Challenge.lean` Definitions & Theorem Statements (`namespace Erdos381Challenge`)
 
-All main results belong in `namespace Erdos381` in [`Challenge.lean`](../Challenge.lean), building directly on the existing lines 1–37:
+[`Challenge.lean`](../Challenge.lean) (`129` lines) imports stock `Mathlib` exclusively (`0` project imports, `0` `sorry`s in definitions) and declares all **seven** challenge targets in `namespace Erdos381Challenge` (`comparator.json`), each with a deliberate `sorry` placeholder as required by Palomar's `lake comparator` challenge/solution protocol. All seven theorems are repeated verbatim and discharged unconditionally (`0` `sorry`s) in [`Solution.lean`](../Solution.lean) (`145` lines) via `Erdos381`:
 
 ```lean
 open Filter
 open scoped ArithmeticFunction.sigma
 
-namespace Erdos381
+namespace Erdos381Challenge
 
 /-- A positive integer `n` is *highly composite* (Ramanujan 1915; OEIS A002182) if `1 ≤ n` and every
 positive integer `m < n` has strictly fewer divisors: `σ 0 m < σ 0 n`. -/
 def IsHighlyComposite (n : ℕ) : Prop :=
   1 ≤ n ∧ ∀ m : ℕ, 1 ≤ m → m < n → σ 0 m < σ 0 n
 
-/-- `highlyCompositeCount x` (`Q(x)`) counts the highly composite numbers in `[1, x]`. -/
+/-- `highlyCompositeCount x` (`Q(x)` for real thresholds `x : ℝ`) counts the highly composite
+numbers in `[1, x]`. -/
 noncomputable def highlyCompositeCount (x : ℝ) : ℕ :=
   {n : ℕ | IsHighlyComposite n ∧ (n : ℝ) ≤ x}.ncard
 
-/-- **Erdős (1944), *On highly composite numbers*, J. London Math. Soc. 19, 130–133:**
-There exists a constant `c > 0` such that `Q(x) ≥ (log x)^(1 + c)` for all
-sufficiently large `x`. -/
+/-- Direct `Nat.divisors.card` formulation of highly composite numbers (`0 < n` and every smaller
+positive integer `m < n` satisfies `m.divisors.card < n.divisors.card`). -/
+def IsHighlyCompositeDivisors (n : ℕ) : Prop :=
+  0 < n ∧ ∀ m < n, 0 < m → m.divisors.card < n.divisors.card
+
+instance instDecidableIsHighlyCompositeDivisors (n : ℕ) :
+    Decidable (IsHighlyCompositeDivisors n) := by
+  unfold IsHighlyCompositeDivisors
+  infer_instance
+
+/-- Computable natural-number counting function `Q(x)` of highly composite numbers `≤ x`. -/
+def highlyCompositeCountNat (x : ℕ) : ℕ :=
+  ((Finset.Icc 1 x).filter IsHighlyCompositeDivisors).card
+
+/-- **Erdős (1944) Pointwise Consecutive Highly Composite Gap Bound:**
+There exists `c > 0` such that every sufficiently large highly composite number `n` is followed by
+another highly composite number `n₁` satisfying `n < n₁ ≤ n * (1 + (log n)^(-c))`. -/
+theorem erdos_pointwise_next_hcn_gap :
+    ∃ c : ℝ, 0 < c ∧
+      ∀ᶠ n : ℕ in atTop,
+        IsHighlyComposite n →
+          ∃ n₁ : ℕ, IsHighlyComposite n₁ ∧ n < n₁ ∧
+            (n₁ : ℝ) ≤ (n : ℝ) * (1 + (Real.log n) ^ (-c)) := by
+  sorry
+
+/-- **Erdős (1944) Lower Bound (`[Er44]`):**
+There exists a constant `c > 0` such that `(log x)^(1 + c) ≤ Q(x)` for all sufficiently
+large `x : ℝ`. -/
 theorem erdos_1944_lower_bound :
     ∃ c : ℝ, 0 < c ∧
-      ∀ᶠ x : ℝ in atTop, (Real.log x) ^ (1 + c) ≤ (highlyCompositeCount x : ℝ) :=
-  Erdos381.LowerBound.erdos_1944_lower_bound
+      ∀ᶠ x : ℝ in atTop, (Real.log x) ^ (1 + c) ≤ (highlyCompositeCount x : ℝ) := by
+  sorry
 
-/-- **Nicolas (1971), *Répartition des nombres hautement composés de Ramanujan*,
-Canad. J. Math. 23, 116–130 (Théorème 4):**
-There exists an absolute constant `C > 0` such that `Q(x) ≤ (log x)^C` for all
-sufficiently large `x`. -/
+/-- **Nicolas (1971) Upper Bound (`[Ni71]`):**
+There exists a finite constant `C > 0` such that `Q(x) ≤ (log x)^C` for all sufficiently large
+`x : ℝ`. -/
 theorem nicolas_1971_upper_bound :
     ∃ C : ℝ, 0 < C ∧
-      ∀ᶠ x : ℝ in atTop, (highlyCompositeCount x : ℝ) ≤ (Real.log x) ^ C :=
-  Erdos381.UpperBound.nicolas_1971_upper_bound
+      ∀ᶠ x : ℝ in atTop, (highlyCompositeCount x : ℝ) ≤ (Real.log x) ^ C := by
+  sorry
 
-/-- **JSP-000315 — Two-Sided Polynomial-in-`log x` Growth of Highly Composite Numbers
-(Erdős 1944 + Nicolas 1971):**
-There exist constants `0 < c` and `1 + c ≤ C` such that
-`(log x)^(1 + c) ≤ Q(x) ≤ (log x)^C` for all sufficiently large `x`. -/
+/-- **`JSP-000315` Full Two-Sided Power-of-Logarithm Growth Determination (`x : ℝ`):**
+There exist real constants `0 < c` and `1 + c ≤ C` such that
+`(log x)^(1 + c) ≤ Q(x) ≤ (log x)^C` for all sufficiently large `x : ℝ`. -/
 theorem jsp_000315_highly_composite_growth :
     ∃ c C : ℝ, 0 < c ∧ 1 + c ≤ C ∧
       ∀ᶠ x : ℝ in atTop,
         (Real.log x) ^ (1 + c) ≤ (highlyCompositeCount x : ℝ) ∧
-          (highlyCompositeCount x : ℝ) ≤ (Real.log x) ^ C :=
-  Erdos381.Main.jsp_000315_highly_composite_growth
+        (highlyCompositeCount x : ℝ) ≤ (Real.log x) ^ C := by
+  sorry
 
-/-- **Negative Resolution of Erdős Problem #381 (Asymptotic `≫_k` Formulation):**
-It is *false* that for every integer `k ≥ 1`, `Q(x) ≫_k (log x)^k` eventually. -/
+/-- **`JSP-000315` Full Two-Sided Power-of-Logarithm Growth Determination (`x : ℕ`, `divisors.card`):**
+Direct natural-number `Nat.divisors.card` formulation of the two-sided power-of-logarithm growth of
+highly composite numbers: `∃ c C : ℝ, 0 < c ∧ 1 + c ≤ C ∧ ∀ᶠ x : ℕ in atTop,
+(log x)^(1 + c) ≤ Q(x) ≤ (log x)^C`. -/
+theorem jsp_000315_highly_composite_growth_nat :
+    ∃ c C : ℝ, 0 < c ∧ 1 + c ≤ C ∧
+      ∀ᶠ x : ℕ in atTop,
+        (Real.log (x : ℝ)) ^ (1 + c) ≤ (highlyCompositeCountNat x : ℝ) ∧
+        (highlyCompositeCountNat x : ℝ) ≤ (Real.log (x : ℝ)) ^ C := by
+  sorry
+
+/-- **Negative Resolution of Erdős Problem #381 (Asymptotic `c_k * (log x)^k` Formulation):**
+It is *false* that for every integer `k ≥ 1` there exists `c_k > 0` with `c_k * (log x)^k ≤ Q(x)`
+eventually. -/
 theorem erdos_381_neg :
     ¬ ∀ k : ℕ, 1 ≤ k →
       ∃ c_k : ℝ, 0 < c_k ∧
-        ∀ᶠ x : ℝ in atTop, c_k * (Real.log x) ^ k ≤ (highlyCompositeCount x : ℝ) :=
-  Erdos381.Main.erdos_381_neg
+        ∀ᶠ x : ℝ in atTop, c_k * (Real.log x) ^ k ≤ (highlyCompositeCount x : ℝ) := by
+  sorry
 
-/-- **Negative Resolution of Erdős Problem #381 (Monic `(log x)^k` Formulation,
-Erdős 1944, p. 130):**
-It is *false* that for every integer `k ≥ 1`, `(log x)^k ≤ Q(x)` for all sufficiently large `x`. -/
+/-- **Negative Resolution of Erdős Problem #381 (Monic `(log x)^k` Formulation, Erdős 1944, p. 130):**
+It is *false* that for every integer `k ≥ 1`, `(log x)^k ≤ Q(x)` eventually. -/
 theorem erdos_381_neg_monic :
     ¬ ∀ k : ℕ, 1 ≤ k →
-      ∀ᶠ x : ℝ in atTop, (Real.log x) ^ k ≤ (highlyCompositeCount x : ℝ) :=
-  Erdos381.Main.erdos_381_neg_monic
+      ∀ᶠ x : ℝ in atTop, (Real.log x) ^ k ≤ (highlyCompositeCount x : ℝ) := by
+  sorry
 
-end Erdos381
+end Erdos381Challenge
 ```
 
 > [!IMPORTANT]
@@ -108,12 +145,12 @@ end Erdos381
 
 Before listing module specifications, we record three critical mathematical audit findings that prevent fatal dead-ends during Lean formalization.
 
-### 3.1 Why Short-Interval Primes (Hoheisel) Are Provably Necessary — And Why 1 Prime in `(y, y + y^τ₀]` Suffices for *Both* Bounds
-1. **Audit of the Naive Chebyshev + Pigeonhole Hypothesis:**
+### 3.1 Why the Formalized Prime-Swap Step Uses Short-Interval Primes (Hoheisel) — And Why 1 Prime in `(y, y + y^τ₀]` Suffices for *Both* Bounds
+1. **Audit of the Naive Chebyshev + Pigeonhole Approach:**
    - On a single dyadic prime interval $[x_0, 2x_0]$, Chebyshev's bound $\pi(2x_0) - \pi(x_0) \ge c_0 \frac{x_0}{\log x_0}$ and pigeonhole *individually* yield short intervals of width $x_0^{1-\gamma}$ containing many primes, and likewise *individually* on $[x_0^\theta, (2x_0)^\theta]$ ($\theta = \log_2(3/2) \approx 0.58496$).
-   - **Why coupled pigeonhole fails without Hoheisel:** In any highly composite number $n$ or superior highly composite number $N_\varepsilon$ at scale $x = 2^{1/\varepsilon} \asymp \log n$, the transition scales $x_k = x^{\theta_k}$ ($\theta_k = \log_2(1 + 1/k)$) are **multiplicatively coupled** ($\log x_k = \theta_k \log x$). To manufacture $(\log X)^c$ interleaved divisor records per unit scale (via the envelope interleaving criterion $\varepsilon \log(m_{i+1}/m_i) > \operatorname{b\acute{e}n}_\varepsilon(m_{i+1})$), primes in at least two distinct layers $j < k$ must simultaneously lie within logarithmic relative width $\eta \le x^{-\gamma}$ of $\theta_j \log x$ and $\theta_k \log x$.
-   - However, only the **finitely many** layers $k \le K(\gamma) := \lfloor \frac{1}{\gamma \log 2} \rfloor = O_\gamma(1)$ satisfy $x^{\theta_k} \cdot x^{-\gamma} \ge 1$; all layers $k > K(\gamma)$ have interval width $< 1$. Because distinct integers at scale $u$ can pack at density up to $1/2$ while PNT prime density is $1/\log u \to 0$, Chebyshev/`WeakPNT` only forces the populated short-interval support $S$ to have local Lebesgue measure fraction $\Omega(1/\log u) \to 0$.
-   - **Explicit Beurling Barrier Model $\mathcal{P}_{\text{dVP}}$:** Partitioning logarithmic space $t = \log u$ at scale $u$ into $M(u) = \lfloor (\log u)^{1/4} \rfloor \to \infty$ buffered residue classes of blocks of width $\eta(u) = \exp(-\sqrt{\log u})$ with local generalized-prime density $\frac{M(u)}{\log u} = (\log u)^{-3/4} \ll 1$ and assigning layer $k$ to residue class $k \bmod M(u)$ yields a generalized prime set satisfying Chebyshev, Bertrand, `WeakPNT`, and de la Vallée Poussin's error term $\pi_{\mathcal{P}}(u) = \operatorname{li}(u) + O(u \exp(-c\sqrt{\log u}))$, yet for every fixed $\gamma > 0$ at most **one** layer $k \le K(\gamma)$ ever has primes within relative width $\frac{1}{4}\eta(u)$ of $x_k$, forcing $Q_{\mathcal{P}}(X_n) = (\log X_n)^{1 + o(1)}$.
+   - **Why coupled two-scale prime swaps cannot rely on dyadic pigeonhole alone:** In any highly composite number $n$ or superior highly composite number $N_\varepsilon$ at scale $x = 2^{1/\varepsilon} \asymp \log n$, the transition scales $x_k = x^{\theta_k}$ ($\theta_k = \log_2(1 + 1/k)$) are **multiplicatively coupled** ($\log x_k = \theta_k \log x$). In Erdős's formalized two-scale prime-swap step (`Erdos381/LowerBound.lean`) and Nicolas's comparison-number mesh (`Erdos381/UpperBound.lean`), primes in two distinct layers ($j = 1$ near $P \asymp x$ and $k = 2$ near $q \asymp x^\theta$) must *simultaneously* lie within logarithmic relative width $\eta \le x^{-\gamma}$ of $\log x$ and $\theta \log x$.
+   - However, only the **finitely many** layers $k \le K(\gamma) := \lfloor \frac{1}{\gamma \log 2} \rfloor = O_\gamma(1)$ satisfy $x^{\theta_k} \cdot x^{-\gamma} \ge 1$; all layers $k > K(\gamma)$ have interval width $< 1$. Global prime-counting bounds such as Chebyshev's estimates or Mathlib's `WeakPNT` ($\pi(u) \sim u/\log u$) control only intervals of linear width $\varepsilon u$ and only force the populated short-interval support $S$ to have local measure fraction $\Omega(1/\log u) \to 0$.
+   - **Motivation from Beurling Generalized Prime Systems:** As illustrated heuristically in the theory of Beurling generalized primes (A. Beurling, *Acta Math.* **68** (1937), 255–291), a global asymptotic $\pi_{\mathcal{P}}(u) \sim u/\log u$ does not by itself prevent localized prime-free gaps of width $u / (\log u)^A$ from occurring at prescribed multiplicatively coupled scales $(u, u^{\log_2(3/2)})$. (We record this strictly to motivate why the formalized pointwise prime-swap construction and comparison-mesh argument require classical short-interval prime distribution input from $\zeta(s)$, rather than claiming or proving a Beurling generalized-prime counterexample for the divisor-record counting function $Q(x)$.)
 2. **Minimal Unified Hoheisel Interface (`exists_prime_short_interval`):**
    - Neither Erdős (1944) nor Nicolas (1971) requires the short-interval asymptotic $\pi(y + y^\tau) - \pi(y) \sim \frac{y^\tau}{\log y}$!
    - Both bounds follow cleanly from the **single 1-prime existence statement**:
@@ -151,35 +188,42 @@ In Nicolas (1971, pp. 8–9), continued-fraction convergents $u_n / v_n$ of $\th
 
 ---
 
-## 4. Module Architecture & Dependency DAG
+## 4. Module Architecture & Dependency DAG (`12` Modules, `24,045` Lines)
 
 ```mermaid
 flowchart TD
-    Basic["Erdos381/Basic.lean<br/>Divisor function d(n), HCN records, Q(x) basics"]
-    Struct["Erdos381/Structure.lean<br/>Monotone exponents, Erdős 1944 Lemmas 1–3"]
-    Sup["Erdos381/Superior.lean<br/>SHCNs N_ε, Nicolas Props 1–4 (benefit & Chebyshev)"]
-    Measure["Erdos381/Log2Log3Measure.lean<br/>100% real Padé proof: |v θ - u| ≥ c₁ v⁻⁶"]
-    Hoh["Erdos381/Hoheisel.lean<br/>Stock-Mathlib Littlewood ZFR + Carlson L² + Perron"]
-    Low["Erdos381/LowerBound.lean<br/>Erdős 1944 dual swap & Q(x) ≥ (log x)^(1+c)"]
-    Up["Erdos381/UpperBound.lean<br/>Nicolas 1971 Thm 1, Props 5–6, Thms 3–4: Q(x) ≤ (log x)⁶"]
-    Main["Erdos381/Main.lean<br/>Combined JSP-000315 & Erdős #381 negative resolution"]
-    Chall["Challenge.lean<br/>Public specification & top-level theorem exports"]
+    Basic["Erdos381/Basic.lean (1,556 lines)<br/>d(n), HCN records, Q(x), monotone exponents, Erdos 1944 Lemmas 1-3"]
+    Tools["Erdos381/AnalyticTools.lean (1,186 lines)<br/>Dirichlet approx, Chebyshev bounds, SHCN envelope & benefit"]
+    Measure["Erdos381/Log2Log3Measure.lean (2,371 lines)<br/>Adapted BHLW (2024) real Pade proof: |v * theta - u| >= c_1 * v^(-6)"]
+    ZFR["Erdos381/HoheiselZFR.lean (5,249 lines)<br/>Weyl-van der Corput + Landau-Borel-Caratheodory -> Littlewood ZFR"]
+    ZD["Erdos381/HoheiselZeroDensity.lean (4,858 lines)<br/>4th-order Euler-Maclaurin + Moebius mollifier -> Carlson L^2"]
+    Hoh["Erdos381/Hoheisel.lean (3,891 lines)<br/>Cubic B-spline Mellin + dslope -> Hoheisel 1930 & top-level theorems"]
+    Low["Erdos381/LowerBound.lean (1,018 lines)<br/>Erdos 1944 dual swap & Q(x) >= (log x)^(1+c)"]
+    Up["Erdos381/UpperBound.lean (3,505 lines)<br/>Finite tie-toggling + Dirichlet mesh -> Nicolas 1971: Q(x) <= (log x)^C"]
+    Lib["Erdos381.lean (25 lines)<br/>Umbrella library import"]
+    Chall["Challenge.lean (129 lines)<br/>7 stock-Mathlib Erdos381Challenge targets (7 deliberate sorrys)"]
+    Sol["Solution.lean (145 lines, 0 sorrys)<br/>Discharges all 7 Challenge.lean targets (comparator.json)"]
+    Aud["Audit.lean (112 lines, 0 sorrys)<br/>Intra-repo compile-time collectAxioms check across 37 theorems"]
 
-    Basic --> Struct
-    Basic --> Sup
-    Struct --> Low
-    Hoh --> Low
-    Sup --> Up
+    Basic --> Tools
+    Basic --> Low
+    Tools --> Low
+    Tools --> Up
     Measure --> Up
-    Hoh --> Up
-    Low --> Main
-    Up --> Main
-    Main --> Chall
+    ZFR --> Hoh
+    ZD --> Hoh
+    Low --> Hoh
+    Up --> Hoh
+    Hoh --> Lib
+    Lib --> Sol
+    Chall -. "lake comparator" .-> Sol
+    Lib --> Aud
+    Sol --> Aud
 ```
 
 > [!TIP]
-> **Parallel Formalization Track Split:**
-> The 4 independent foundation modules — `Structure.lean`, `Superior.lean`, `Log2Log3Measure.lean`, and `Hoheisel.lean` — depend **only** on `Basic.lean` (or pure Mathlib) and can be formalized **simultaneously in parallel** by separate workers!
+> **Blueprint Section-to-Module Realization Map:**
+> In the detailed mathematical specifications below (§5.1–§5.8), §5.1–§5.2 are realized in `Erdos381/Basic.lean`; §5.3 is realized across `Erdos381/AnalyticTools.lean` and `Erdos381/UpperBound.lean`; §5.4 is realized in `Erdos381/Log2Log3Measure.lean`; §5.5 is split across `Erdos381/HoheiselZFR.lean`, `Erdos381/HoheiselZeroDensity.lean`, and `Erdos381/Hoheisel.lean`; §5.6 is realized in `Erdos381/LowerBound.lean`; §5.7 is realized in `Erdos381/UpperBound.lean`; and §5.8's top-level combinations and public `Erdos381Challenge` exports are realized in `Erdos381/Hoheisel.lean` and `Solution.lean`.
 
 ---
 
@@ -348,8 +392,9 @@ flowchart TD
        0 ≤ benefit ε M
    ```
    *Proof:* Additivity of `Real.log` over prime powers + concavity of `b ↦ Real.log (b + 1) - b * ε * Real.log p` maximized at `a = ⌊1 / (p^ε - 1)⌋₊` (explicitly matching Nicolas's $U_\lambda \ge 1$ and $V_\mu \ge 1$ in eqs. (9)–(10), with strict inequality $\log U_\lambda \ge \frac{1}{(a_\lambda + 2)^2}$ when $b - a_\lambda \ge 2$, and $\log V_\mu \ge \frac{1}{(a_\mu + 1)^2}$ when $a_\mu - b \ge 2$).
-3. `isHighlyComposite_of_shcn_envelope`:
-   - Ordered enumeration of distinct superior highly composite numbers $1 < N_1 < N_2 < \dots$ generated as $\varepsilon$ decreases through critical values $\frac{\log(1 + 1/k)}{\log p}$; if $N_i = \operatorname{shcn}(\varepsilon_i)$ is the smallest minimizer at $\varepsilon_i$, $N_i$ is highly composite, and consecutive values satisfy $N_{i+1} \le N_i \cdot P$ where $P$ is the smallest prime $> x := 2^{1/\varepsilon}$ (`P ≤ 2 * x` by Bertrand's postulate).
+3. `exists_zeroBenefit_for_divisor_target` (realized in `Erdos381/UpperBound.lean` `L1127`, avoiding Six Exponentials and single-prime SHCN transition assumptions):
+   - In the literature (`[AE44]`, `[Ni71]` §2), Lang's **Six Exponentials Theorem** bounds simultaneous prime ties on $(p^\varepsilon - 1)^{-1} \in \mathbb{N}_{\ge 1}$ at any $\varepsilon > 0$ to **at most two primes** (so consecutive superior highly composite numbers differ by a product of at most two primes), which still allows two primes to tie simultaneously and leaves the **Alaoglu–Erdős prime-ratio conjecture** (that consecutive superior highly composite numbers always have prime ratio) **open/unresolved**.
+   - Rather than formalizing Six Exponentials or assuming single-prime transitions $N_{i+1} \le N_i \cdot P$, `Erdos381/UpperBound.lean` (`L950–L1180`) observes that at any critical $\varepsilon > 0$ where finitely many primes $p_1, \dots, p_k$ ($k \ge 1$) tie on $(p_j^\varepsilon - 1)^{-1} = m_j \in \mathbb{N}_{\ge 1}$, toggling tied primes one at a time from exponent $m_j$ to $m_j - 1$ preserves `benefit ε = 0` (`IsZeroBenefit ε N_*`) while changing $\sigma_0$ by $\frac{m_j + 1}{m_j} \le 2$, constructing a valid zero-benefit checkpoint `(ε₀, N_*)` with $\sigma_0(N_*) \le D < 2\sigma_0(N_*)$ for every $D \ge 2$ even when multiple primes tie simultaneously.
 4. `nicolas_prop_2` (Nicolas Proposition 2, p. 5):
    ```lean
    lemma nicolas_prop_2 {ε : ℝ} (hε : 0 < ε) {A M M' : ℕ}

@@ -2,22 +2,28 @@ version: v0.4
 project:
   name: 'Erdős Problem 381: Two-Sided Growth of Ramanujan''s Highly Composite Numbers'
   description: >-
-    An unconditional, sorry-free, custom-axiom-free, and native_decide-free Lean 4.36.0
-    formalization resolving JSP-000315 and Erdős Problem 381 on the counting function Q(x) of
-    Ramanujan's highly composite numbers. Proves both Erdős's 1944 prime-swap lower bound
-    Q(x) >= (log x)^(1 + c) (and consecutive ratio bound n_{i+1} <= n_i (1 + (log n_i)^(-c))) and
-    Nicolas's 1971 superior-highly-composite upper bound Q(x) <= (log x)^C (hence refuting Erdős's
-    1944 question whether Q(x) >>_k (log x)^k for every k >= 1), including stock-Mathlib
-    formalizations of an adapted Bouchelaghem-He-Li-Wu (2024) Pade irrationality measure for
-    log_2(3/2), Littlewood's zero-free region for the Riemann zeta function, Carlson's L^2
-    zero-density theorem, and Hoheisel's (1930) short-interval prime theorem.
+    An unconditional, custom-axiom-free, and native_decide-free Lean 4.36.0 formalization (0 sorrys
+    in Solution.lean and all proof modules; Challenge.lean carries only the 7 intentional Palomar
+    Comparator challenge sorry placeholders and 0 sorrys in definitions) resolving JSP-000315 and
+    Erdős Problem 381 on the counting function Q(x) of Ramanujan's highly composite numbers. Proves
+    both Erdős's 1944 prime-swap lower bound Q(x) >= (log x)^(1 + c) (and consecutive ratio bound
+    n_{i+1} <= n_i (1 + (log n_i)^(-c))) and Nicolas's 1971 superior-highly-composite upper bound
+    Q(x) <= (log x)^C (hence refuting Erdős's 1944 question whether Q(x) >>_k (log x)^k for every
+    k >= 1), including stock-Mathlib formalizations of an adapted Bouchelaghem-He-Li-Wu (2024) Pade
+    irrationality measure for log_2(3/2), Littlewood's zero-free region for the Riemann zeta
+    function, Carlson's L^2 zero-density theorem, and Hoheisel's (1930) short-interval prime
+    theorem.
   authors:
-  - Tyler Wildberger
-  - Anugya Sood
+  - name: Tyler Wildberger
+    orcid: 0009-0004-8896-0539
+  - name: Anugya Sood
+    orcid: 0009-0007-0497-5998
   license: Apache-2.0
   responsible_maintainers:
-  - Tyler Wildberger
-  - Anugya Sood
+  - name: Tyler Wildberger
+    orcid: 0009-0004-8896-0539
+  - name: Anugya Sood
+    orcid: 0009-0007-0497-5998
 classification:
   arxiv:
   - math.NT
@@ -49,8 +55,9 @@ sources:
   note: >-
     Formalizes Ramanujan-Nicolas superior highly composite envelopes, Propositions 2-6, and
     Theorems 1, 3, and 4 establishing Q(x) <= (log x)^C and resolving Erdős Problem 381 negatively
-    (Canad. J. Math. 23 (1971), 116-130), replacing the Six-Exponentials remark and continued
-    fractions by a finite zero-benefit tie-toggling anchor and a Dirichlet fractional-part mesh.
+    (Canad. J. Math. 23 (1971), 116-130), replacing Nicolas's Six-Exponentials two-prime tie bound
+    and continued fractions by a finite zero-benefit tie-toggling anchor (valid across arbitrary
+    simultaneous prime ties) and a Dirichlet fractional-part mesh.
 - title: 'On the linear independence measures of logarithms of rational numbers. II'
   authors:
   - Amine Bouchelaghem
@@ -95,14 +102,17 @@ sources:
 related_formalizations: []
 status:
   scope: >-
-    Complete unconditional proofs of Erdos381Challenge.erdos_pointwise_next_hcn_gap,
-    Erdos381Challenge.erdos_1944_lower_bound, Erdos381Challenge.nicolas_1971_upper_bound,
+    Complete unconditional proofs in Solution.lean and Erdos381/*.lean of
+    Erdos381Challenge.erdos_pointwise_next_hcn_gap, Erdos381Challenge.erdos_1944_lower_bound,
+    Erdos381Challenge.nicolas_1971_upper_bound,
     Erdos381Challenge.jsp_000315_highly_composite_growth,
     Erdos381Challenge.jsp_000315_highly_composite_growth_nat, Erdos381Challenge.erdos_381_neg, and
     Erdos381Challenge.erdos_381_neg_monic (together with Hoheisel's short-interval prime theorem,
     Littlewood's zero-free region, Carlson's L^2 zero-density theorem, and the adapted
-    Bouchelaghem-He-Li-Wu Pade irrationality measure of log_2(3/2)) with zero sorrys, zero custom
-    axioms, and zero native_decide compiler-trust axioms.
+    Bouchelaghem-He-Li-Wu Pade irrationality measure of log_2(3/2)), with 0 sorrys in Solution.lean
+    and all proof modules (excluding the 7 deliberate Comparator challenge target sorry
+    placeholders in Challenge.lean, which has 0 sorrys in definitions), 0 custom axioms, and 0
+    native_decide compiler-trust axioms.
   sorry_count: 0
   sorry_in_definitions: 0
   axioms:
@@ -118,19 +128,25 @@ automation:
     tool_setup: >-
       AI-assisted blueprint drafting (blueprint/FULL_PROOF_BLUEPRINT.md), auxiliary Python numerical
       and rational sanity scripts (blueprint/verify_bounds.py), iterative Lean 4.36.0 proof
-      construction across Erdos381/*.lean, Solution.lean, and Audit.lean (zero native_decide), and
-      execution of local compiler and multi-kernel replay commands.
+      construction across Erdos381/*.lean and Solution.lean (0 sorrys, 0 native_decide), intra-repo
+      compile-time Lean.collectAxioms hygiene verification in Audit.lean, and execution of local
+      Lean 4.36.0 compiler and external checker replay commands.
   notes: >-
     Gemini 3 Pro (in Google Antigravity) drafted the initial modular decomposition, authored and
-    repaired the Lean 4.36.0 proof scripts under compiler feedback, and executed the local replay
-    commands. Human co-authors directed the mathematical architecture and audited specification
-    fidelity and axiom hygiene as detailed under review.
+    repaired the Lean 4.36.0 proof scripts under compiler feedback, and executed the local Lean
+    4.36.0 replay commands on commit f31d16831964a8589435bd771a261e262c4b1e76. Human co-authors
+    directed the mathematical architecture and audited specification fidelity and axiom hygiene as
+    detailed under review.
 fidelity:
   divergences: []
 review:
   status: >-
     Human co-author audited for statement fidelity and mathematical reductions; mechanically
-    checked across five distinct kernel implementations (and two standalone Lean C++ replay modes).
+    verified by Palomar workflow 50507811807 on commit 02a1870e2cd45846315ddce633f176a27f5c58ef
+    (Lean 4.36.0 default kernel, Lean 4.36.0 NanoDa, and Palomar's pinned Lean 4.37.0-rc2 con-ron)
+    and separately replayed locally by the authors on commit
+    f31d16831964a8589435bd771a261e262c4b1e76 across Lean 4.36.0's bundled kernels and external
+    lean4export checkers.
   reviewers:
   - Tyler Wildberger
   - Anugya Sood (Department of Philosophy, The Hebrew University of Jerusalem)
@@ -140,9 +156,20 @@ review:
     guards at m >= 1, Set.ncard finiteness, equivalence of ArithmeticFunction.sigma 0 and
     Nat.divisors.card, and equivalence of the positive-constant and monic negations), examined the
     mathematical reductions used in the formalization (the even-degree Bouchelaghem-He-Li-Wu Pade
-    specialization, the finite zero-benefit tie-toggling bypass of Six Exponentials, and the
-    cubic B-spline Mellin reduction for Hoheisel 1930), and verified Audit.lean's axiom check
-    ([propext, Classical.choice, Quot.sound], zero sorryAx, zero Lean.ofReduceBool).
+    specialization, the finite zero-benefit tie-toggling construction handling arbitrary
+    simultaneous prime ties without the Six Exponentials Theorem, and the cubic B-spline Mellin
+    reduction for Hoheisel 1930), and checked Audit.lean's intra-repository elaboration-time
+    Lean.collectAxioms audit across 37 core and Solution theorems ([propext, Classical.choice,
+    Quot.sound], zero sorryAx, zero Lean.ofReduceBool). Palomar Submission workflow 50507811807
+    (submission jrcezqt8gj0r) verified commit 02a1870e2cd45846315ddce633f176a27f5c58ef across
+    Lean 4.36.0's default C++ kernel, Lean 4.36.0's nanoda_bin, and Palomar's separately pinned
+    con-ron release from Lean v4.37.0-rc2 (following earlier workflow 50407462039 on pre-polish
+    commit df8f618ccf9eb6039b2b2c75bbd14b88054ee990). Separately, on the initial proof commit
+    f31d16831964a8589435bd771a261e262c4b1e76 (identical Lean proof terms), the authors ran
+    ./scripts/verify-comparator.sh with Lean 4.36.0's bundled con-ron and nanoda_bin, Lean 4.36.0's
+    standalone leanchecker --fresh Solution and leanchecker-paranoid replay modes, and external
+    con-leche --verified and lean4lean --import checks on the lean4export 3.1.0 NDJSON export of
+    Solution.
 alignment:
   namespace: Erdos381Challenge
   statements:

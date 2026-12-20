@@ -21,11 +21,13 @@ keywords:
   - analytic number theory
   - Hoheisel theorem
 abstract: >-
-  Unconditional, sorry-free, custom-axiom-free, and native_decide-free Lean 4.36.0 formalization
-  of both Erdős's 1944 prime-swap lower bound Q(x) >= (log x)^(1 + c) and Nicolas's 1971
-  superior-highly-composite upper bound Q(x) <= (log x)^C for the counting function Q(x) of
-  Ramanujan's highly composite numbers (JSP-000315 / Erdős Problem #381), including stock-Mathlib
-  formalizations of an adapted Bouchelaghem-He-Li-Wu (2024) Padé irrationality measure for
-  log_2(3/2), Littlewood's zero-free region, Carlson's L^2 zero-density theorem, and Hoheisel's
-  (1930) short-interval prime theorem. This research was supported by the Israel Science Foundation
-  within the MAPATZ program (Grant No. 399/23).
+  Unconditional, custom-axiom-free, and native_decide-free Lean 4.36.0 formalization (0 sorrys in
+  Solution.lean and all proof modules; Challenge.lean carries only the 7 intentional Palomar
+  comparator challenge sorry placeholders and 0 sorrys in definitions) of both Erdős's 1944
+  prime-swap lower bound Q(x) >= (log x)^(1 + c) and Nicolas's 1971 superior-highly-composite
+  upper bound Q(x) <= (log x)^C for the counting function Q(x) of Ramanujan's highly composite
+  numbers (JSP-000315 / Erdős Problem #381), including stock-Mathlib formalizations of an adapted
+  Bouchelaghem-He-Li-Wu (2024) Padé irrationality measure for log_2(3/2), Littlewood's zero-free
+  region, Carlson's L^2 zero-density theorem, and Hoheisel's (1930) short-interval prime theorem.
+  This research was supported by the Israel Science Foundation within the MAPATZ program (Grant
+  No. 399/23).
